@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İlaç Etkileşimi Risk Tahmini</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      margin: 0;
+      background: #0b1120;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 40px 24px;
+    }
+    .wrapper {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 28px;
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      color: #f8fafc;
+      letter-spacing: -0.3px;
+    }
+    header p {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 15px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #131c31;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 16px 32px rgba(0,0,0,0.35);
+    }
+    .section-title {
+      margin: 0 0 16px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #38bdf8;
+      font-weight: 700;
+    }
+    .divider {
+      height: 1px;
+      background: #1e293b;
+      margin: 26px 0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 7px;
+      font-weight: 500;
+    }
+    label span {
+      color: #64748b;
+      font-weight: 400;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0b1120;
+      color: #f8fafc;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+    button {
+      margin-top: 26px;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:hover { background: #1d4ed8; }
+    button:active { transform: scale(0.99); }
+
+    .result-panel {
+      position: sticky;
+      top: 28px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .result-box {
+      display: none;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .Low .badge { background: #22c55e; color: #052e16; }
+    .Medium .badge { background: #eab308; color: #422006; }
+    .High .badge { background: #ef4444; color: #fff; }
+    .desc {
+      margin: 0 0 22px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #cbd5e1;
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.7);
+    }
+    .Low .desc { border-left: 4px solid #22c55e; }
+    .Medium .desc { border-left: 4px solid #eab308; }
+    .High .desc { border-left: 4px solid #ef4444; }
+    .prob-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .prob-item {
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      padding: 14px 16px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .prob-item span { font-size: 14px; color: #94a3b8; }
+    .prob-item strong { font-size: 16px; color: #f8fafc; }
+    .note {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <h1>İlaç Etkileşimi Risk Sınıflandırması</h1>
+      <p>Yetişkin hasta profili ve eşzamanlı ilaç bilgilerine göre yapay zeka destekli risk tahmini.</p>
+    </header>
+
+    <div class="layout">
+      <!-- SOL PANEL: FORM -->
+      <div class="card">
+        <form id="predictForm">
+          <div class="section-title">Hasta Profili</div>
+          <div class="grid-3">
+            <div>
+              <label>Yaş <span>(18–95)</span></label>
+              <input type="number" id="age" value="65" min="18" max="95" required />
+            </div>
+            <div>
+              <label>Cinsiyet</label>
+              <select id="sex">
+                <option value="M">Erkek (M)</option>
+                <option value="F">Kadın (F)</option>
+              </select>
+            </div>
+            <div>
+              <label>Kilo <span>(kg)</span></label>
+              <input type="number" id="weight_kg" value="75" step="0.1" min="30" required />
+            </div>
+            <div>
+              <label>Böbrek Fonksiyonu</label>
+              <select id="renal_function">
+                <option value="Normal">Normal</option>
+                <option value="Mild">Hafif (Mild)</option>
+                <option value="Moderate">Orta (Moderate)</option>
+                <option value="Severe">Ağır (Severe)</option>
+              </select>
+            </div>
+            <div>
+              <label>Kronik Hastalık</label>
+              <input type="number" id="num_comorbidities" value="2" min="0" required />
+            </div>
+            <div>
+              <label>Eşzamanlı İlaç</label>
+              <input type="number" id="num_concurrent_drugs" value="4" min="1" required />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="section-title">İlaç ve Tedavi Bilgileri</div>
+          <div class="grid-2">
+            <div>
+              <label>1. İlaç</label>
+              <select id="drug_a"></select>
+            </div>
+            <div>
+              <label>1. İlaç Günlük Dozu <span>(mg)</span></label>
+              <input type="number" id="dose_a_mg" value="5" step="0.1" min="0.1" required />
+            </div>
+            <div>
+              <label>2. İlaç</label>
+              <select id="drug_b"></select>
+            </div>
+            <div>
+              <label>2. İlaç Günlük Dozu <span>(mg)</span></label>
+              <input type="number" id="dose_b_mg" value="100" step="0.1" min="0.1" required />
+            </div>
+          </div>
+
+          <div style="margin-top: 18px;">
+            <label>Tedavi Süresi <span>(Gün)</span></label>
+            <input type="number" id="treatment_duration_days" value="30" min="1" required />
+          </div>
+
+          <button type="submit">Riski Tahmin Et</button>
+        </form>
+      </div>
+
+      <!-- SAĞ PANEL: SONUÇ -->
+      <div class="card result-panel">
+        <div class="section-title">Tahmin Sonucu</div>
+
+        <div id="emptyState" class="empty-state">
+          Soldaki bilgileri doldurup <strong>Riski Tahmin Et</strong> butonuna bastığınızda modelin risk değerlendirmesi burada görünecektir.
+        </div>
+
+        <div id="resultBox" class="result-box">
+          <div class="badge" id="riskBadge"></div>
+          <p class="desc" id="riskDesc"></p>
+          <div class="prob-list" id="probsContainer"></div>
+          <p class="note">
+            * Model yalnızca yetişkin hasta (18–95 yaş) klinik kayıtlarıyla eğitilmiştir. Sonuçlar karar destek amaçlıdır, tıbbi tavsiye yerine geçmez.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let drugClassMap = {};
+
+    async function loadDrugs() {
+      const res = await fetch("/drugs");
+      const drugs = await res.json();
+      const selectA = document.getElementById("drug_a");
+      const selectB = document.getElementById("drug_b");
+
+      drugs.forEach(item => {
+        drugClassMap[item.drug] = item.drug_class;
+        const text = `${item.drug} (${item.drug_class})`;
+        selectA.add(new Option(text, item.drug));
+        selectB.add(new Option(text, item.drug));
+      });
+
+      if (drugClassMap["warfarin"]) selectA.value = "warfarin";
+      if (drugClassMap["aspirin"]) selectB.value = "aspirin";
+    }
+
+    document.getElementById("predictForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const drugA = document.getElementById("drug_a").value;
+      const drugB = document.getElementById("drug_b").value;
+
+      const payload = {
+        age: parseFloat(document.getElementById("age").value),
+        sex: document.getElementById("sex").value,
+        weight_kg: parseFloat(document.getElementById("weight_kg").value),
+        renal_function: document.getElementById("renal_function").value,
+        num_comorbidities: parseFloat(document.getElementById("num_comorbidities").value),
+        num_concurrent_drugs: parseFloat(document.getElementById("num_concurrent_drugs").value),
+        treatment_duration_days: parseFloat(document.getElementById("treatment_duration_days").value),
+        drug_a: drugA,
+        drug_a_class: drugClassMap[drugA],
+        dose_a_mg: parseFloat(document.getElementById("dose_a_mg").value),
+        drug_b: drugB,
+        drug_b_class: drugClassMap[drugB],
+        dose_b_mg: parseFloat(document.getElementById("dose_b_mg").value)
+      };
+
+      const res = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      document.getElementById("emptyState").style.display = "none";
+      const box = document.getElementById("resultBox");
+      box.className = `result-box ${data.predicted_risk}`;
+      box.style.display = "block";
+      document.getElementById("riskBadge").textContent = `${data.tahmin_edilen_risk} Risk (${data.predicted_risk})`;
+      document.getElementById("riskDesc").textContent = data.aciklama;
+
+      document.getElementById("probsContainer").innerHTML = Object.entries(data.olasiliklar)
+        .map(([k, v]) => `<div class="prob-item"><span>${k}</span><strong>${v}</strong></div>`)
+        .join("");
+    });
+
+    loadDrugs();
+  </script>
+</body>
+</html>

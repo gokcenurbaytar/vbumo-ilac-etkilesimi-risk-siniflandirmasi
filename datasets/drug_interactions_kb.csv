@@ -1,0 +1,183 @@
+drug_1,drug_2,severity,mechanism
+warfarin,aspirin,Major,Additif antiplatelet/antikoagülan etki ile majör kanama riski
+warfarin,ibuprofen,Major,GİS mukozal hasar ve CYP2C9 inhibisyonu ile ciddi kanama
+warfarin,diclofenac,Major,Ciddi GİS kanama ve INR yükselmesi
+warfarin,naproxen,Major,Ciddi GİS kanama ve antikoagülan potansiyalizasyonu
+warfarin,meloxicam,Major,GİS kanama riski ve antikoagülan etki artışı
+warfarin,indomethacin,Major,Yüksek GİS ülserasyon ve majör kanama riski
+warfarin,ketoprofen,Major,Ciddi GİS kanama ve INR artışı
+warfarin,ketorolac,Major,Kontrendike: yaşamı tehdit eden GİS kanama riski
+warfarin,celecoxib,Major,CYP2C9 inhibisyonu ve mukozal kanama riski
+warfarin,clopidogrel,Major,İkili antitrombotik tedaviyle majör kanama riskinde belirgin artış
+warfarin,ticagrelor,Major,Ciddi ve ölümcül kanama riski
+warfarin,clarithromycin,Major,CYP3A4/P-gp inhibisyonu ile ani INR artışı ve kanama
+warfarin,erythromycin,Major,CYP3A4 inhibisyonu ve hepatik klirens düşüşüyle INR yükselmesi
+warfarin,azithromycin,Moderate,INR yükselmesi ve kanama riski artışı
+warfarin,ciprofloxacin,Major,CYP inhibisyonu ve bağırsak florası değişimiyle INR artışı
+warfarin,levofloxacin,Moderate,INR yükselmesi; yakın koagülasyon takibi gerekir
+warfarin,moxifloxacin,Moderate,INR yükselmesi ve kanama riski
+warfarin,amiodarone,Major,Güçlü CYP2C9 inhibisyonu ile ağır kanama riski
+warfarin,trimethoprim_sulfamethoxazole,Major,CYP2C9 inhibisyonu ile ciddi INR yükselmesi
+warfarin,metronidazole,Major,S-warfarin CYP2C9 metabolizması inhibisyonu ile şiddetli INR artışı
+warfarin,fluconazole,Major,Güçlü CYP2C9 inhibisyonu ile ciddi kanama ve INR sıçraması
+warfarin,voriconazole,Major,CYP2C9/3A4 inhibisyonu ile INR'de ani artış
+warfarin,rifampicin,Major,Güçlü enzim indüksiyonu ile antikoagülan etkinin tamamen kaybı
+warfarin,carbamazepine,Major,Güçlü enzim indüksiyonu ile antikoagülan etki kaybı
+warfarin,phenytoin,Major,Bifazik CYP2C9 etkileşimi ve öngörülemez INR dalgalanması
+warfarin,phenobarbital,Major,CYP2C9/3A4 indüksiyonu ile warfarin etkinliğinde ciddi azalma
+warfarin,fluoxetine,Moderate,Trombosit serotonin azalması ve CYP2C9 ile kanama riski
+warfarin,sertraline,Moderate,SSRI kaynaklı artmış kanama riski
+warfarin,escitalopram,Moderate,Trombosit serotonin blokajı ile kanama riski
+warfarin,paroxetine,Moderate,SSRI kaynaklı GİS ve sistemik kanama riski
+warfarin,duloxetine,Moderate,SNRI kaynaklı kanama riski artışı
+warfarin,fenofibrate,Major,CYP2C9 inhibisyonu ile antikoagülan etkinin potansiyalizasyonu
+warfarin,gemfibrozil,Major,CYP2C9 inhibisyonu ve protein yer değiştirmesiyle kanama riski
+warfarin,allopurinol,Moderate,Hepatik metabolizma yavaşlaması ile INR yükselmesi
+warfarin,prednisolone,Moderate,INR değişimi ve GİS mukozal kanama riski
+rivaroxaban,clarithromycin,Major,Güçlü CYP3A4/P-gp inhibisyonu ile kanama riski
+rivaroxaban,itraconazole,Major,"Güçlü CYP3A4/P-gp inhibisyonu ile sistemik maruziyette >2,5 kat artış"
+rivaroxaban,voriconazole,Major,CYP3A4 inhibisyonu ile ciddi kanama riski
+rivaroxaban,carbamazepine,Major,Güçlü CYP3A4/P-gp indüksiyonu ile tromboz riski
+rivaroxaban,rifampicin,Major,Güçlü indüksiyon ile antikoagülan koruma kaybı ve inme/emboli riski
+rivaroxaban,phenytoin,Major,DOAC plazma düzeyinde ciddi düşüş ve tromboz riski
+rivaroxaban,aspirin,Major,Majör GİS ve intrakraniyal kanama riskinde artış
+rivaroxaban,ibuprofen,Major,DOAC + NSAİİ kombinasyonu ile majör kanama riski
+apixaban,clarithromycin,Major,CYP3A4/P-gp inhibisyonu ile apiksaban düzeyi artışı
+apixaban,itraconazole,Major,Güçlü CYP3A4/P-gp inhibisyonu ile majör kanama riski
+apixaban,rifampicin,Major,Güçlü indüksiyon ile apiksaban AUC değerinde %54 düşüş
+apixaban,carbamazepine,Major,CYP3A4/P-gp indüksiyonu ile tromboembolik olay riski
+dabigatran,verapamil,Major,P-gp inhibisyonu ile dabigatran biyoyararlanımında artış ve kanama
+dabigatran,amiodarone,Moderate,P-gp inhibisyonu ile dabigatran maruziyetinde artış
+dabigatran,rifampicin,Major,P-gp indüksiyonu ile antikoagülan etkinin kaybı
+clopidogrel,omeprazole,Major,CYP2C19 inhibisyonu ile klopidogrel aktif metabolit kaybı
+clopidogrel,esomeprazole,Major,CYP2C19 inhibisyonu ile antiplatelet etkinlikte azalma
+clopidogrel,fluoxetine,Moderate,CYP2C19 inhibisyonu ile antiplatelet etki azalması
+clopidogrel,fluconazole,Major,CYP2C19 inhibisyonu ile stent trombozu/iskemik olay riski
+ticagrelor,clarithromycin,Major,Güçlü CYP3A4 inhibisyonu ile tikagrelor toksisitesi ve kanama
+ticagrelor,rifampicin,Major,CYP3A4 indüksiyonu ile antiplatelet etkinin kaybı
+simvastatin,clarithromycin,Major,Güçlü CYP3A4 inhibisyonu ile rabdomiyoliz riski (Kontrendike)
+simvastatin,erythromycin,Major,Güçlü CYP3A4 inhibisyonu ile miyopati ve rabdomiyoliz
+simvastatin,itraconazole,Major,Kontrendike: rabdomiyoliz ve akut böbrek hasarı riski
+simvastatin,voriconazole,Major,CYP3A4 inhibisyonu ile şiddetli statin toksisitesi
+simvastatin,amiodarone,Major,CYP3A4 inhibisyonu ile miyopati/rabdomiyoliz
+simvastatin,verapamil,Major,CYP3A4 inhibisyonu ile statin birikimi
+simvastatin,diltiazem,Major,CYP3A4 inhibisyonu ile miyopati riski
+simvastatin,gemfibrozil,Major,Kontrendike: glukuronidasyon ve OATP1B1 inhibisyonu ile fatal rabdomiyoliz
+simvastatin,cyclosporine,Major,Kontrendike: statin plazma düzeyinde çok katlı artış ve rabdomiyoliz
+atorvastatin,clarithromycin,Moderate,CYP3A4 inhibisyonu ile miyopati riski artışı
+atorvastatin,itraconazole,Major,CYP3A4 inhibisyonu ile rabdomiyoliz riski
+atorvastatin,cyclosporine,Major,OATP1B1 ve CYP3A4 inhibisyonu ile şiddetli miyopati riski
+rosuvastatin,cyclosporine,Major,OATP1B1/BCRP inhibisyonu ile rosuvastatin AUC'sinde 7 kat artış
+rosuvastatin,gemfibrozil,Major,OATP1B1 inhibisyonu ile miyopati ve rabdomiyoliz riski
+colchicine,clarithromycin,Major,Kontrendike: CYP3A4/P-gp blokajı ile ölümcül kolşisin toksisitesi
+colchicine,erythromycin,Major,CYP3A4/P-gp inhibisyonu ile pansitopeni ve çoklu organ yetmezliği
+colchicine,itraconazole,Major,Kontrendike: şiddetli kolşisin birikimi ve toksisite
+colchicine,verapamil,Major,P-gp ve CYP3A4 inhibisyonu ile kolşisin toksisitesi
+colchicine,diltiazem,Major,CYP3A4/P-gp inhibisyonu ile kolşisin birikimi
+colchicine,cyclosporine,Major,Kontrendike: nöromiyopati ve ölümcül toksisite riski
+digoxin,amiodarone,Major,P-gp inhibisyonu ile digoksin toksisitesi
+digoxin,verapamil,Major,P-gp inhibisyonu ve additif AV blok/bradikardi
+digoxin,diltiazem,Moderate,P-gp inhibisyonu ve AV düğüm iletim yavaşlaması
+digoxin,clarithromycin,Major,P-gp inhibisyonu ile digoksin serum düzeyi artışı
+digoxin,erythromycin,Major,Bağırsak florası ve P-gp inhibisyonu ile digoksin toksisitesi
+digoxin,itraconazole,Major,P-gp inhibisyonu ile digoksin zehirlenmesi
+digoxin,furosemide,Moderate,Hipokalemi aracılı digoksin toksisitesi ve aritmi
+digoxin,hydrochlorothiazide,Moderate,Diüretik kaynaklı hipokalemi ile digoksin aritmi riski
+verapamil,metoprolol,Major,Additif negatif inotropi ve ileri derece AV blok
+verapamil,propranolol,Major,"Ağır bradikardi, hipotansiyon ve kalp bloğu"
+verapamil,bisoprolol,Major,Ciddi bradikardi ve kalp yetmezliği dekompansasyonu
+verapamil,carvedilol,Major,"AV blok, ağır hipotansiyon ve bradikardi"
+diltiazem,metoprolol,Major,Additif AV blok ve bradikardi riski
+diltiazem,propranolol,Major,Ciddi negatif kronotropik etki ve sinüs durması riski
+amiodarone,ciprofloxacin,Major,Additif QTc uzaması ve Torsades de Pointes riski
+amiodarone,levofloxacin,Major,Additif QTc uzaması ve ölümcül ventriküler aritmi
+amiodarone,moxifloxacin,Major,Çift güçlü QT uzaması ve Torsades de Pointes riski
+amiodarone,clarithromycin,Major,Additif QTc uzaması ve ölümcül aritmi riski
+amiodarone,citalopram,Major,Çift güçlü QTc uzatıcı etkisi
+amiodarone,escitalopram,Major,Additif QTc uzaması ve aritmi riski
+amiodarone,haloperidol,Major,Ağır QTc uzaması ve ventriküler aritmi
+amiodarone,domperidone,Major,Kontrendike: ciddi QTc uzaması ve ani kardiyak ölüm riski
+amiodarone,ondansetron,Major,Additif QTc uzaması ve Torsades de Pointes riski
+sotalol,amiodarone,Major,Kontrendike: aşırı QT uzaması ve polimorfik VT riski
+sotalol,citalopram,Major,Ciddi QTc uzaması ve aritmi riski
+sotalol,moxifloxacin,Major,Kontrendike: Torsades de Pointes riski
+domperidone,clarithromycin,Major,Kontrendike: CYP3A4 inhibisyonu + çift QTc uzaması
+domperidone,fluconazole,Major,Kontrendike: QTc uzaması ve ventriküler aritmi riski
+domperidone,citalopram,Major,Kontrendike: additif QTc uzaması
+tramadol,fluoxetine,Major,"Serotonin sendromu, nöbet eşiği düşüşü ve CYP2D6 blokajı"
+tramadol,sertraline,Major,Serotonin sendromu ve nöbet riski
+tramadol,escitalopram,Major,Serotonin sendromu ve konvülsiyon riski
+tramadol,paroxetine,Major,CYP2D6 blokajı ile analjezi kaybı + serotonin sendromu
+tramadol,venlafaxine,Major,Serotonin sendromu ve nöbet riskinde belirgin artış
+tramadol,duloxetine,Major,Serotonin sendromu ve SSS toksisitesi
+tramadol,linezolid,Major,Kontrendike: MAO inhibisyonu ile ağır serotonin sendromu
+tramadol,alprazolam,Major,Opioid + Benzodiazepin ölümcül solunum depresyonu
+tramadol,diazepam,Major,Ağır sedasyon ve solunum depresyonu
+linezolid,sertraline,Major,Kontrendike: şiddetli serotonin sendromu ve hipertansif kriz
+linezolid,fluoxetine,Major,Kontrendike: 5 haftalık arınma gerektiren ağır serotonin sendromu
+linezolid,escitalopram,Major,Kontrendike: serotonin sendromu riski
+linezolid,venlafaxine,Major,Kontrendike: ağır serotonerjik ve adrenerjik toksisite
+linezolid,pethidine,Major,Kontrendike: ölümcül serotonin sendromu ve hipertermi
+morphine,alprazolam,Major,FDA Kara Kutu: ölümcül solunum depresyonu
+morphine,diazepam,Major,FDA Kara Kutu: ölümcül solunum depresyonu
+morphine,lorazepam,Major,FDA Kara Kutu: derin sedasyon ve solunum durması
+morphine,gabapentin,Major,Opioid + Gabapentinoid solunum depresyonu artışı
+morphine,pregabalin,Major,Opioid + Gabapentinoid solunum depresyonu artışı
+fentanyl,clarithromycin,Major,CYP3A4 inhibisyonu ile ölümcül fentanil solunum depresyonu
+fentanyl,itraconazole,Major,CYP3A4 inhibisyonu ile fentanil doz aşımı riski
+fentanyl,alprazolam,Major,FDA Kara Kutu: ölümcül solunum depresyonu
+oxycodone,clarithromycin,Major,CYP3A4 inhibisyonu ile ağır opioid toksisitesi
+oxycodone,alprazolam,Major,FDA Kara Kutu: ölümcül solunum depresyonu
+codeine,alprazolam,Major,Opioid + Benzodiazepin solunum depresyonu
+meropenem,valproic_acid,Major,Valproat düzeyinde ~%77 düşüş ve status epileptikus riski
+spironolactone,lisinopril,Major,Ciddi hiperkalemi riski
+spironolactone,ramipril,Major,Ciddi hiperkalemi ve kardiyak aritmi riski
+spironolactone,enalapril,Major,Ağır hiperkalemi riski
+spironolactone,losartan,Major,Ciddi hiperkalemi riski
+spironolactone,valsartan,Major,Ciddi hiperkalemi riski
+spironolactone,trimethoprim_sulfamethoxazole,Major,Ağır hiperkalemi ve ani kardiyak ölüm riski
+eplerenone,clarithromycin,Major,Kontrendike: CYP3A4 inhibisyonu ile ağır hiperkalemi
+eplerenone,itraconazole,Major,Kontrendike: eplerenon birikimi ve hiperkalemi
+lisinopril,trimethoprim_sulfamethoxazole,Moderate,Hiperkalemi riski artışı
+lisinopril,sacubitril_valsartan,Major,Kontrendike: yaşamı tehdit eden anjiyoödem riski (36 saat ara şart)
+ramipril,sacubitril_valsartan,Major,Kontrendike: ciddi anjiyoödem riski
+lithium,ibuprofen,Major,Renal klirens düşüşü ile lityum toksisitesi
+lithium,diclofenac,Major,Renal klirens düşüşü ile lityum toksisitesi
+lithium,naproxen,Major,Renal klirens düşüşü ile lityum toksisitesi
+lithium,celecoxib,Major,Renal lityum klirensinde düşüş ve toksisite
+lithium,lisinopril,Major,Lityum serum düzeyinde toksik yükselme
+lithium,ramipril,Major,Lityum birikimi ve nörotoksisite
+lithium,losartan,Major,Lityum klirensinde azalma ve toksisite
+lithium,hydrochlorothiazide,Major,Sodyum kaybına bağlı lityum birikimi
+lithium,furosemide,Moderate,Sıvı/sodyum kaybı ile lityum toksisitesi riski
+methotrexate,ibuprofen,Major,Renal tübüler sekresyon inhibisyonu ile ağır metotreksat toksisitesi
+methotrexate,diclofenac,Major,Pansitopeni ve ağır mukozit riski
+methotrexate,naproxen,Major,Metotreksat klirensinde düşüş ve kemik iliği baskılanması
+methotrexate,trimethoprim_sulfamethoxazole,Major,Additif folat antagonizması ile ölümcül pansitopeni
+methotrexate,omeprazole,Moderate,Yüksek doz metotreksat eliminasyonunda gecikme
+allopurinol,azathioprine,Major,Ksantin oksidaz inhibisyonu ile ağır kemik iliği baskılanması
+tizanidine,ciprofloxacin,Major,Kontrendike: CYP1A2 blokajı ile tizanidin düzeyinde 10 kat artış ve ağır hipotansiyon
+clozapine,ciprofloxacin,Major,CYP1A2 inhibisyonu ile klozapin toksisitesi ve nöbet riski
+clozapine,carbamazepine,Major,Kontrendike: additif agranülositoz riski ve düzey düşüşü
+theophylline,ciprofloxacin,Major,CYP1A2 inhibisyonu ile teofilin toksisitesi ve aritmi/nöbet
+theophylline,clarithromycin,Major,Hepatik klirens düşüşü ile teofilin birikimi
+tacrolimus,clarithromycin,Major,CYP3A4/P-gp inhibisyonu ile nefrotoksisite ve nörotoksisite
+tacrolimus,fluconazole,Major,CYP3A4 inhibisyonu ile takrolimus düzeyinde keskin artış
+tacrolimus,voriconazole,Major,Güçlü CYP3A4 inhibisyonu ile ağır takrolimus toksisitesi
+tacrolimus,rifampicin,Major,CYP3A4/P-gp indüksiyonu ile organ reddi riski
+cyclosporine,clarithromycin,Major,CYP3A4/P-gp inhibisyonu ile nefrotoksisite
+cyclosporine,rifampicin,Major,Siklosporin düzeyinde dramatik düşüş ve greft rejeksiyonu
+repaglinide,gemfibrozil,Major,Kontrendike: CYP2C8 inhibisyonu ile ağır ve uzamış hipoglisemi
+gliclazide,fluconazole,Major,CYP2C9 inhibisyonu ile ciddi hipoglisemi riski
+glimepiride,fluconazole,Major,CYP2C9 inhibisyonu ile şiddetli hipoglisemi
+levodopa_carbidopa,haloperidol,Major,Dopamin reseptör antagonizması ile parkinsonizmde ağırlaşma
+levodopa_carbidopa,metoclopramide,Major,Santral D2 blokajı ile motor semptomların kötüleşmesi
+carbamazepine,clarithromycin,Major,CYP3A4 inhibisyonu ile karbamazepin toksisitesi
+carbamazepine,erythromycin,Major,"CYP3A4 inhibisyonu ile ataksi, diplopi ve toksisite"
+carbamazepine,fluconazole,Moderate,CYP3A4 inhibisyonu ile karbamazepin düzeyi artışı
+phenytoin,fluconazole,Major,CYP2C9/2C19 inhibisyonu ile fenitoin toksisitesi
+phenytoin,amiodarone,Major,CYP2C9 inhibisyonu ile fenitoin birikimi
+ibuprofen,fluoxetine,Moderate,GİS kanama riskinde 2 kat artış
+ibuprofen,sertraline,Moderate,GİS kanama riskinde 2 kat artış
+ibuprofen,lisinopril,Moderate,Antihipertansif etki kaybı ve böbrek perfüzyon düşüşü
+ciprofloxacin,metformin,Moderate,Disglisemi / hipoglisemi riski
