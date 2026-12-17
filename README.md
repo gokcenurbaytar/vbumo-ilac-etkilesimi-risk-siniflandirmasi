@@ -54,6 +54,7 @@ Sistem, klinik güvenliği maksimize etmek ve uyarı yorgunluğunu azaltmak amac
 * **Veri Temizleme:** Ham veri setindeki (`10.060` kayıt) 60 mükerrer (duplicate) satır ve geçersiz yaş girişleri (`age_days <= 0`) veri setinden çıkarılmıştır. Negatif vücut ağırlığı ve fizyolojik sınır dışındaki serum kreatinin (`>15 mg/dL`) değerleri `NaN` olarak işaretlenip hastanın kendi yaş grubunun (`Yenidogan`, `Bebek`, `Cocuk`, `Ergen`, `Yetiskin`, `Geriatrik`, `Ileri_Yas`, `100+_Yas`) medyan değerleriyle doldurulmuştur.
 * **Klinik Özellik Mühendisliği:** Temizlenen antropometrik ve laboratuvar değerleriyle **Mosteller BSA** ve yaşa uygun **eGFR** (18 yaş altında *Bedside Schwartz*, 18 yaş ve üzerinde *CKD-EPI 2021*) yeniden hesaplanarak **9.988 temiz vaka** elde edilmiştir.
 * **Görselleştirme:** Yaşam döngüsü yaş gruplarına göre risk dağılımı (*Bar/Countplot*), yaş yoğunluğu (*Histogram + KDE*), risk sınıfına göre eşzamanlı ilaç sayısı (*Boxplot*), yaş–eGFR ilişkisi (*Scatter*) ve klinik-farmakolojik özelliklerin korelasyon matrisi (*Heatmap*) raporlanmıştır.
+![Keşifsel Veri Analizi Grafikleri](images/eda_grafikleri.png)
 
 ---
 
@@ -68,6 +69,7 @@ Sistem, klinik güvenliği maksimize etmek ve uyarı yorgunluğunu azaltmak amac
 | Naive Bayes (GaussianNB) | 0.6348 | 0.6327 | 0.7082 | 0.6261 | 0.4582 |
 
 * **Klinik Kritik Başarı (High-Risk Recall):** Hiperparametre ayarı sonrası varsayılan karar ağacındaki aşırı öğrenme (overfitting) giderilmiş; test setindeki 478 yüksek riskli vakanın **401'i (%83,89)** doğru yakalanmıştır.
+![Confusion Matrix ve Model Karşılaştırması](images/model_performansi.png)
 
 ---
 
