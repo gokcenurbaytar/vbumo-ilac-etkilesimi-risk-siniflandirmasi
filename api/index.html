@@ -60,6 +60,12 @@
       transition: all 0.15s;
     }
     .preset-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+    .preset-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+      font-weight: 600;
+    }
 
     .layout {
       display: grid;
@@ -109,6 +115,7 @@
       color: #f8fafc;
       font-size: 13.5px;
     }
+    input::placeholder { color: #475569; }
     input:disabled, select:disabled { opacity: 0.45; cursor: not-allowed; }
     input:focus, select:focus { outline: none; border-color: #38bdf8; }
 
@@ -116,6 +123,16 @@
     .age-group-input input { flex: 1.1; min-width: 76px; }
     .age-group-input select { flex: 1; min-width: 74px; }
     .inline-warn { font-size: 11.5px; color: #fbbf24; margin-top: 8px; display: none; }
+    .form-error {
+      display: none;
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 9px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      font-size: 13px;
+    }
 
     .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip {
@@ -213,6 +230,7 @@
       cursor: pointer;
     }
     .btn-submit:hover { opacity: 0.94; }
+    .btn-submit:disabled { opacity: 0.6; cursor: wait; }
     .btn-reset {
       padding: 14px 18px;
       border: 1px solid #334155;
@@ -314,12 +332,12 @@
 
     <div class="preset-bar">
       <span>Hızlı Test Senaryoları:</span>
-      <button type="button" class="preset-btn" onclick="applyPreset('low')">1. Sağlıklı Yetişkin (Düşük Risk)</button>
-      <button type="button" class="preset-btn" onclick="applyPreset('infant')">2. 6 Aylık Bebek + Tramadol</button>
-      <button type="button" class="preset-btn" onclick="applyPreset('triple')">3. Üçlü Darbe (Triple Whammy)</button>
-      <button type="button" class="preset-btn" onclick="applyPreset('centenarian')">4. 102 Yaş Polifarmasi + ACB</button>
-      <button type="button" class="preset-btn" onclick="applyPreset('organ')">5. Böbrek + Karaciğer Yetmezliği</button>
-      <button type="button" class="preset-btn" onclick="applyPreset('pregnancy')">6. Gebelik Kontrendikasyonu</button>
+      <button type="button" class="preset-btn" data-preset="low" onclick="applyPreset('low')">1. Sağlıklı Yetişkin (Düşük Risk)</button>
+      <button type="button" class="preset-btn" data-preset="infant" onclick="applyPreset('infant')">2. 6 Aylık Bebek + Tramadol</button>
+      <button type="button" class="preset-btn" data-preset="triple" onclick="applyPreset('triple')">3. Üçlü Darbe (Triple Whammy)</button>
+      <button type="button" class="preset-btn" data-preset="centenarian" onclick="applyPreset('centenarian')">4. 102 Yaş Polifarmasi + ACB</button>
+      <button type="button" class="preset-btn" data-preset="organ" onclick="applyPreset('organ')">5. Böbrek + Karaciğer Yetmezliği</button>
+      <button type="button" class="preset-btn" data-preset="pregnancy" onclick="applyPreset('pregnancy')">6. Gebelik Kontrendikasyonu</button>
     </div>
 
     <div class="layout">
@@ -330,9 +348,9 @@
           </div>
           <div class="grid-demo">
             <div>
-              <label>Yaş & Birim <span>(Sınırsız)</span></label>
+              <label>Yaş & Birim <span>(Tam sayı)</span></label>
               <div class="age-group-input">
-                <input type="number" id="age_value" value="32" min="0.1" step="0.1" required />
+                <input type="number" id="age_value" placeholder="Örn: 35" min="1" step="1" inputmode="numeric" required />
                 <select id="age_unit">
                   <option value="yil" selected>Yıl</option>
                   <option value="ay">Ay</option>
@@ -342,18 +360,19 @@
             </div>
             <div>
               <label>Biyolojik Cinsiyet</label>
-              <select id="sex">
+              <select id="sex" required>
+                <option value="" selected disabled>Seçiniz...</option>
                 <option value="F">Kadın (F)</option>
                 <option value="M">Erkek (M)</option>
               </select>
             </div>
             <div>
               <label>Vücut Ağırlığı <span>(kg)</span></label>
-              <input type="number" id="weight_kg" value="65" min="1" max="300" step="0.1" required />
+              <input type="number" id="weight_kg" placeholder="Örn: 70" min="1" max="300" step="any" required />
             </div>
             <div>
               <label>Boy <span>(cm)</span></label>
-              <input type="number" id="height_cm" value="168" min="35" max="230" step="0.5" required />
+              <input type="number" id="height_cm" placeholder="Örn: 170" min="35" max="230" step="1" required />
             </div>
           </div>
           <div id="pedWarning" class="inline-warn">
@@ -369,7 +388,7 @@
             <div>
               <label>Karaciğer Fonksiyonu</label>
               <select id="hepatic_status">
-                <option value="Normal">Normal</option>
+                <option value="Normal" selected>Normal</option>
                 <option value="Child_Pugh_A">Child-Pugh A (Hafif)</option>
                 <option value="Child_Pugh_B">Child-Pugh B (Orta)</option>
                 <option value="Child_Pugh_C">Child-Pugh C (Ağır)</option>
@@ -377,27 +396,27 @@
             </div>
             <div>
               <label>Serum Kreatinin <span>(mg/dL)</span></label>
-              <input type="number" id="serum_creatinine" value="0.9" min="0.1" max="15" step="0.05" required />
+              <input type="number" id="serum_creatinine" placeholder="Örn: 0.9" min="0.1" max="15" step="0.05" required />
             </div>
             <div>
               <label>Gebelik / Emzirme</label>
               <select id="pregnancy_lactation">
-                <option value="Yok">Yok</option>
+                <option value="Yok" selected>Yok</option>
                 <option value="Gebe">Gebe</option>
                 <option value="Emziren">Emziren</option>
               </select>
             </div>
             <div>
-              <label>Potasyum K⁺ <span>(mEq/L)</span></label>
-              <input type="number" id="potassium_meq_l" value="4.2" min="2.0" max="7.5" step="0.1" />
+              <label>Potasyum K⁺ <span>(Opsiyonel, mEq/L)</span></label>
+              <input type="number" id="potassium_meq_l" placeholder="Örn: 4.2" min="2.0" max="7.5" step="0.1" />
             </div>
             <div>
-              <label>INR Değeri</label>
-              <input type="number" id="inr_value" value="1.0" min="0.7" max="12" step="0.1" />
+              <label>INR Değeri <span>(Opsiyonel)</span></label>
+              <input type="number" id="inr_value" placeholder="Örn: 1.0" min="0.7" max="12" step="0.1" />
             </div>
             <div>
-              <label>Bazal QTc <span>(ms)</span></label>
-              <input type="number" id="baseline_qtc_ms" value="410" min="320" max="650" step="1" />
+              <label>Bazal QTc <span>(Opsiyonel, ms)</span></label>
+              <input type="number" id="baseline_qtc_ms" placeholder="Örn: 410" min="320" max="650" step="1" />
             </div>
           </div>
 
@@ -432,9 +451,11 @@
           </div>
           <div class="drug-list" id="drugList"></div>
 
+          <div id="formError" class="form-error"></div>
+
           <div class="form-actions">
-            <button type="submit" class="btn-submit">Klinik Etkileşim Analizini Başlat</button>
-            <button type="button" class="btn-reset" onclick="applyPreset('low')">Sıfırla</button>
+            <button type="submit" class="btn-submit" id="submitBtn">Klinik Etkileşim Analizini Başlat</button>
+            <button type="button" class="btn-reset" onclick="resetForm()">Sıfırla</button>
           </div>
         </form>
       </div>
@@ -445,7 +466,7 @@
         </div>
 
         <div id="emptyState" class="empty-state">
-          Soldaki hasta bilgilerini düzenleyin veya üstten hazır bir test senaryosu seçin.
+          Soldaki hasta bilgilerini ve kullanılan ilaçları doldurun ya da üstten hazır bir test senaryosu seçin.
         </div>
 
         <div id="resultBox" class="result-box">
@@ -495,10 +516,31 @@
     let drugCatalog = [];
     let drugMap = {};
 
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function showFormError(msg) {
+      const box = document.getElementById("formError");
+      if (!msg) {
+        box.style.display = "none";
+        box.textContent = "";
+      } else {
+        box.textContent = msg;
+        box.style.display = "block";
+      }
+    }
+
+    function clearActivePreset() {
+      document.querySelectorAll(".preset-btn").forEach(btn => btn.classList.remove("active"));
+    }
+
     function getRecommendedDose(drugName) {
       const info = drugMap[drugName];
-      if (!info) return 100;
-      const ageVal = parseFloat(document.getElementById("age_value").value) || 30;
+      if (!info) return "";
+      const ageVal = parseInt(document.getElementById("age_value").value, 10) || 30;
       const unit = document.getElementById("age_unit").value;
       const weight = parseFloat(document.getElementById("weight_kg").value) || 70;
       const ageYears = unit === "gun" ? ageVal / 365.25 : (unit === "ay" ? ageVal / 12 : ageVal);
@@ -521,11 +563,11 @@
         pregEl.disabled = false;
       }
 
-      const ageVal = parseFloat(document.getElementById("age_value").value) || 30;
+      const ageVal = parseInt(document.getElementById("age_value").value, 10);
       const unit = document.getElementById("age_unit").value;
-      const weight = parseFloat(document.getElementById("weight_kg").value) || 70;
-      const isChild = unit === "gun" || unit === "ay" || (unit === "yil" && ageVal < 12);
-      document.getElementById("pedWarning").style.display = (isChild && weight > 45) ? "block" : "none";
+      const weight = parseFloat(document.getElementById("weight_kg").value);
+      const isChild = !isNaN(ageVal) && (unit === "gun" || unit === "ay" || (unit === "yil" && ageVal < 12));
+      document.getElementById("pedWarning").style.display = (isChild && !isNaN(weight) && weight > 45) ? "block" : "none";
     }
 
     function renderChips() {
@@ -552,7 +594,7 @@
       });
     }
 
-    function addDrugRow(defaultDrug = "paracetamol", customDose = null) {
+    function addDrugRow(defaultDrug = "", customDose = null) {
       const list = document.getElementById("drugList");
       const row = document.createElement("div");
       row.className = "drug-row";
@@ -565,26 +607,37 @@
           d.drug_class.toLowerCase().includes(q) ||
           d.atc_class.toLowerCase().includes(q)
         );
+
         if (filtered.length === 0) {
-          return `<option value="${selectedVal}" disabled>Eşleşen ilaç bulunamadı ("${filterText}")</option>`;
+          return `<option value="" disabled selected>Eşleşen ilaç bulunamadı ("${escapeHtml(filterText)}")</option>`;
         }
-        return filtered.map(d =>
-          `<option value="${d.drug}" ${d.drug === selectedVal ? "selected" : ""}>${d.drug} [${d.atc_class} • ${d.drug_class}]</option>`
+
+        let html = "";
+        if (!q) {
+          html += `<option value="" ${!selectedVal ? "selected" : ""}>-- Etken madde seçiniz --</option>`;
+        }
+        const effectiveSelected = filtered.some(d => d.drug === selectedVal)
+          ? selectedVal
+          : (q ? filtered[0].drug : "");
+
+        html += filtered.map(d =>
+          `<option value="${d.drug}" ${d.drug === effectiveSelected ? "selected" : ""}>${d.drug} [${d.atc_class} • ${d.drug_class}]</option>`
         ).join("");
+        return html;
       };
 
-      const initialDose = customDose !== null ? customDose : getRecommendedDose(defaultDrug);
+      const initialDose = customDose !== null ? customDose : (defaultDrug ? getRecommendedDose(defaultDrug) : "");
 
       row.innerHTML = `
         <div>
           <label>Etken Madde <span style="color:#38bdf8;">(${drugCatalog.length} İlaç)</span></label>
           <input type="text" class="drug-search" placeholder="İlaç adı, ATC kodu veya sınıf ara (ör. warfarin, nsaid, statin)..." />
-          <select class="drug-select">${renderOptions()}</select>
+          <select class="drug-select" required>${renderOptions()}</select>
           <div class="drug-hint"></div>
         </div>
         <div>
           <label>Günlük Doz <span>(mg)</span></label>
-          <input type="number" class="dose-input" value="${initialDose}" min="0.001" step="0.001" required />
+          <input type="number" class="dose-input" placeholder="Örn: 500" value="${initialDose}" min="0.001" step="any" required />
         </div>
         <button type="button" class="btn-remove" title="İlacı Kaldır">&times;</button>
       `;
@@ -596,18 +649,21 @@
 
       const updateHint = (autoDose = false) => {
         const info = drugMap[selectEl.value];
-        if (info) {
-          hintEl.textContent = `Erişkin Maks: ${info.adult_max_mg} mg/gün | Pediatrik: ${info.ped_max_mg_kg} mg/kg/gün${info.nti ? " • Dar Terapötik İndeks (NTI)" : ""}`;
-          if (autoDose) {
-            doseEl.value = getRecommendedDose(selectEl.value);
-          }
+        if (!info) {
+          hintEl.textContent = "Listeden bir etken madde seçin veya yukarıdaki kutudan arayın.";
+          if (autoDose) doseEl.value = "";
+          return;
+        }
+        hintEl.textContent = `Erişkin Maks: ${info.adult_max_mg} mg/gün | Pediatrik: ${info.ped_max_mg_kg} mg/kg/gün${info.nti ? " • Dar Terapötik İndeks (NTI)" : ""}`;
+        if (autoDose) {
+          doseEl.value = getRecommendedDose(selectEl.value);
         }
       };
 
       searchEl.addEventListener("input", () => {
         const prevVal = selectEl.value;
         selectEl.innerHTML = renderOptions(searchEl.value, prevVal);
-        if (selectEl.value && selectEl.value !== prevVal) {
+        if (selectEl.value !== prevVal) {
           updateHint(true);
         }
       });
@@ -618,6 +674,11 @@
       row.querySelector(".btn-remove").addEventListener("click", () => {
         if (document.querySelectorAll(".drug-row").length > 1) {
           row.remove();
+        } else {
+          searchEl.value = "";
+          selectEl.innerHTML = renderOptions("", "");
+          doseEl.value = "";
+          updateHint(false);
         }
       });
 
@@ -643,6 +704,35 @@
         inp.checked = val;
         inp.closest(".chip").classList.toggle("active", val);
       });
+    }
+
+    function resetForm() {
+      clearActivePreset();
+      showFormError("");
+
+      document.getElementById("age_value").value = "";
+      document.getElementById("age_unit").value = "yil";
+      document.getElementById("sex").value = "";
+      document.getElementById("weight_kg").value = "";
+      document.getElementById("height_cm").value = "";
+      document.getElementById("hepatic_status").value = "Normal";
+      document.getElementById("serum_creatinine").value = "";
+      document.getElementById("pregnancy_lactation").value = "Yok";
+      document.getElementById("potassium_meq_l").value = "";
+      document.getElementById("inr_value").value = "";
+      document.getElementById("baseline_qtc_ms").value = "";
+
+      setChipGroup("#dxChips .chip", []);
+      setChipGroup("#allergyChips .chip", []);
+      setLifestyle(false, false, false);
+
+      const list = document.getElementById("drugList");
+      list.innerHTML = "";
+      addDrugRow("", null);
+
+      document.getElementById("resultBox").style.display = "none";
+      document.getElementById("emptyState").style.display = "block";
+      syncFormGuards();
     }
 
     function applyPreset(key) {
@@ -694,6 +784,11 @@
       const p = presets[key];
       if (!p) return;
 
+      clearActivePreset();
+      const activeBtn = document.querySelector(`.preset-btn[data-preset="${key}"]`);
+      if (activeBtn) activeBtn.classList.add("active");
+      showFormError("");
+
       document.getElementById("age_value").value = p.age_value;
       document.getElementById("age_unit").value = p.age_unit;
       document.getElementById("sex").value = p.sex;
@@ -721,7 +816,15 @@
     async function init() {
       renderChips();
       ["sex", "age_value", "age_unit", "weight_kg"].forEach(id => {
-        document.getElementById(id).addEventListener("change", syncFormGuards);
+        const el = document.getElementById(id);
+        el.addEventListener("change", syncFormGuards);
+        el.addEventListener("input", syncFormGuards);
+      });
+
+      document.getElementById("age_value").addEventListener("keydown", (e) => {
+        if ([".", ",", "-", "+", "e", "E"].includes(e.key)) {
+          e.preventDefault();
+        }
       });
 
       try {
@@ -737,17 +840,21 @@
         return;
       }
 
-      addDrugRow("warfarin", 5);
-      addDrugRow("aspirin", 100);
-      syncFormGuards();
+      resetForm();
     }
 
     document.getElementById("addDrugBtn").addEventListener("click", () => {
-      addDrugRow("paracetamol", null);
+      addDrugRow("", null);
     });
+
+    function parseOptionalFloat(id) {
+      const val = document.getElementById(id).value.trim();
+      return val === "" ? null : parseFloat(val);
+    }
 
     document.getElementById("clinicalForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      showFormError("");
 
       const diagnoses = Array.from(document.querySelectorAll("#dxChips input:checked")).map(i => i.value);
       const allergies = Array.from(document.querySelectorAll("#allergyChips input:checked")).map(i => i.value);
@@ -756,8 +863,13 @@
         dose_mg: parseFloat(row.querySelector(".dose-input").value),
       }));
 
+      if (!drugs.length || drugs.some(d => !d.drug || isNaN(d.dose_mg) || d.dose_mg <= 0)) {
+        showFormError("Lütfen her ilaç satırı için bir etken madde seçip 0'dan büyük bir günlük doz girin.");
+        return;
+      }
+
       const payload = {
-        age_value: parseFloat(document.getElementById("age_value").value),
+        age_value: parseInt(document.getElementById("age_value").value, 10),
         age_unit: document.getElementById("age_unit").value,
         sex: document.getElementById("sex").value,
         weight_kg: parseFloat(document.getElementById("weight_kg").value),
@@ -765,9 +877,9 @@
         hepatic_status: document.getElementById("hepatic_status").value,
         serum_creatinine: parseFloat(document.getElementById("serum_creatinine").value),
         pregnancy_lactation: document.getElementById("pregnancy_lactation").value,
-        potassium_meq_l: parseFloat(document.getElementById("potassium_meq_l").value),
-        inr_value: parseFloat(document.getElementById("inr_value").value),
-        baseline_qtc_ms: parseFloat(document.getElementById("baseline_qtc_ms").value),
+        potassium_meq_l: parseOptionalFloat("potassium_meq_l"),
+        inr_value: parseOptionalFloat("inr_value"),
+        baseline_qtc_ms: parseOptionalFloat("baseline_qtc_ms"),
         diagnoses,
         allergies,
         alcohol_use: document.getElementById("alcohol_use").checked,
@@ -776,56 +888,67 @@
         drugs,
       };
 
-      const res = await fetch("/predict", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Analiz ediliyor...";
 
-      if (!res.ok) {
-        alert(data.detail || "Tahmin sırasında bir hata oluştu.");
-        return;
-      }
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
 
-      document.getElementById("emptyState").style.display = "none";
-      document.getElementById("resultBox").style.display = "block";
+        if (!res.ok) {
+          showFormError(data.detail || "Tahmin sırasında bir hata oluştu.");
+          return;
+        }
 
-      const banner = document.getElementById("riskBanner");
-      banner.className = `risk-banner ${data.final_risk_en}`;
-      document.getElementById("riskBadge").textContent = `${data.final_risk_tr} Risk (${data.final_risk_en})${data.hard_stop ? " • SERT DURDURMA" : ""}`;
-      document.getElementById("riskSummary").textContent = data.summary;
+        document.getElementById("emptyState").style.display = "none";
+        document.getElementById("resultBox").style.display = "block";
 
-      const mlLabel = data.ml_pred_tr ? `${data.ml_pred_tr} (${data.ml_pred_en})` : data.ml_pred_en;
-      document.getElementById("layerInfo").innerHTML = `<strong>Katman 1 (Kural Motoru):</strong> ${data.hard_stop ? "Mutlak Kontrendikasyon Tetiklendi" : "Sert engel yok"} &nbsp;|&nbsp; <strong>Katman 2 (ML Tahmini):</strong> ${mlLabel}`;
+        const banner = document.getElementById("riskBanner");
+        banner.className = `risk-banner ${data.final_risk_en}`;
+        document.getElementById("riskBadge").textContent = `${data.final_risk_tr} Risk (${data.final_risk_en})${data.hard_stop ? " • SERT DURDURMA" : ""}`;
+        document.getElementById("riskSummary").textContent = data.summary;
 
-      const m = data.metrics;
-      document.getElementById("metricsGrid").innerHTML = `
-        <div class="metric-card"><span>Yaş / Gelişim Evresi</span><strong>${m.age_years} Yıl (${m.age_group})</strong><small>BSA: ${m.bsa_m2} m²</small></div>
-        <div class="metric-card"><span>eGFR (${m.egfr_method})</span><strong>${m.egfr} mL/dk/1.73m²</strong><small>${m.egfr_stage || ""}</small></div>
-        <div class="metric-card"><span>Tisdale QTc / ACB Yükü</span><strong>${m.tisdale_qt_score} puan / ${m.acb_total_score} ACB</strong><small>Maks Doz Oranı: ${m.max_dose_ratio}x</small></div>
-        <div class="metric-card"><span>İkili Etkileşim Sayısı</span><strong>${m.ddi_major_count} Majör • ${m.ddi_moderate_count} Orta</strong><small>Toplam ${drugs.length} etken madde</small></div>
-      `;
+        const mlLabel = data.ml_pred_tr ? `${data.ml_pred_tr} (${data.ml_pred_en})` : data.ml_pred_en;
+        document.getElementById("layerInfo").innerHTML = `<strong>Katman 1 (Kural Motoru):</strong> ${data.hard_stop ? "Mutlak Kontrendikasyon Tetiklendi" : "Sert engel yok"} &nbsp;|&nbsp; <strong>Katman 2 (ML Tahmini):</strong> ${mlLabel}`;
 
-      const alertsDiv = document.getElementById("alertsList");
-      if (!data.alerts || data.alerts.length === 0) {
-        alertsDiv.innerHTML = `<div class="alert-item info"><strong>Kritik Uyarı Saptanmadı</strong><p>Girilen ilaç ve hasta profili için majör kontrendikasyon tespit edilmedi.</p></div>`;
-      } else {
-        alertsDiv.innerHTML = data.alerts.map(a => `
-          <div class="alert-item ${a.level}">
-            <strong>${a.title}</strong>
-            <p>${a.detail}</p>
+        const m = data.metrics;
+        document.getElementById("metricsGrid").innerHTML = `
+          <div class="metric-card"><span>Yaş / Gelişim Evresi</span><strong>${m.age_years} Yıl (${m.age_group})</strong><small>BSA: ${m.bsa_m2} m²</small></div>
+          <div class="metric-card"><span>eGFR (${m.egfr_method})</span><strong>${m.egfr} mL/dk/1.73m²</strong><small>${m.egfr_stage || ""}</small></div>
+          <div class="metric-card"><span>Tisdale QTc / ACB Yükü</span><strong>${m.tisdale_qt_score} puan / ${m.acb_total_score} ACB</strong><small>Maks Doz Oranı: ${m.max_dose_ratio}x</small></div>
+          <div class="metric-card"><span>İkili Etkileşim Sayısı</span><strong>${m.ddi_major_count} Majör • ${m.ddi_moderate_count} Orta</strong><small>Toplam ${drugs.length} etken madde</small></div>
+        `;
+
+        const alertsDiv = document.getElementById("alertsList");
+        if (!data.alerts || data.alerts.length === 0) {
+          alertsDiv.innerHTML = `<div class="alert-item info"><strong>Kritik Uyarı Saptanmadı</strong><p>Girilen ilaç ve hasta profili için majör kontrendikasyon tespit edilmedi.</p></div>`;
+        } else {
+          alertsDiv.innerHTML = data.alerts.map(a => `
+            <div class="alert-item ${a.level}">
+              <strong>${a.title}</strong>
+              <p>${a.detail}</p>
+            </div>
+          `).join("");
+        }
+
+        const colors = { "Düşük (Low)": "#22c55e", "Orta (Moderate)": "#eab308", "Yüksek (High)": "#ef4444" };
+        document.getElementById("probsContainer").innerHTML = Object.entries(data.probabilities).map(([k, v]) => `
+          <div class="prob-row">
+            <div class="prob-label"><span>${k}</span><strong>%${v}</strong></div>
+            <div class="prob-bar-bg"><div class="prob-bar-fill" style="width: ${v}%; background: ${colors[k]};"></div></div>
           </div>
         `).join("");
+      } catch (err) {
+        showFormError("Sunucuya bağlanılamadı. FastAPI sunucusunun çalıştığından emin olun.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Klinik Etkileşim Analizini Başlat";
       }
-
-      const colors = { "Düşük (Low)": "#22c55e", "Orta (Moderate)": "#eab308", "Yüksek (High)": "#ef4444" };
-      document.getElementById("probsContainer").innerHTML = Object.entries(data.probabilities).map(([k, v]) => `
-        <div class="prob-row">
-          <div class="prob-label"><span>${k}</span><strong>%${v}</strong></div>
-          <div class="prob-bar-bg"><div class="prob-bar-fill" style="width: ${v}%; background: ${colors[k]};"></div></div>
-        </div>
-      `).join("");
     });
 
     init();
