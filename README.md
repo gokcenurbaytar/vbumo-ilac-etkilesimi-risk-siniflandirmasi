@@ -71,6 +71,15 @@ Sistem, klinik güvenliği maksimize etmek ve uyarı yorgunluğunu azaltmak amac
 * **Klinik Kritik Başarı (High-Risk Recall):** Hiperparametre ayarı sonrası varsayılan karar ağacındaki aşırı öğrenme (overfitting) giderilmiş; test setindeki 478 yüksek riskli vakanın **401'i (%83,89)** doğru yakalanmıştır.
 ![Confusion Matrix ve Model Karşılaştırması](images/model_performansi.png)
 
+## Arayüz Görselleri
+![Yüksek Risk Senaryosu — Böbreğe Üçlü Darbe](images/risk_yuksek.png)
+
+![Düşük Risk Senaryosu — Sağlıklı Yetişkin](images/risk_dusuk.png)
+
+![Orta Risk Senaryosu — Sigara ve Solunum Yetmezliği](images/risk_orta.png)
+
+![İlac Listesi ve Rapor](images_ilaclar.png)
+
 ---
 
 ## 6. Kurulum ve Çalıştırma
