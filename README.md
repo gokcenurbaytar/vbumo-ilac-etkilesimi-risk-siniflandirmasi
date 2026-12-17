@@ -78,7 +78,7 @@ Sistem, klinik güvenliği maksimize etmek ve uyarı yorgunluğunu azaltmak amac
 
 ![Orta Risk Senaryosu — Sigara ve Solunum Yetmezliği](images/risk_orta.png)
 
-![İlac Listesi ve Rapor](images_ilaclar.png)
+![İlac Listesi ve Rapor](images/ilaclar.png)
 
 ---
 
