@@ -1277,12 +1277,16 @@
         }
 
         const colors = { "Düşük (Low)": "#22c55e", "Orta (Moderate)": "#eab308", "Yüksek (High)": "#ef4444" };
-        document.getElementById("probsContainer").innerHTML = Object.entries(data.probabilities).map(([k, v]) => `
+        const barsHtml = Object.entries(data.probabilities).map(([k, v]) => `
           <div class="prob-row">
             <div class="prob-label"><span>${k}</span><strong>%${v}</strong></div>
             <div class="prob-bar-bg"><div class="prob-bar-fill" style="width: ${v}%; background: ${colors[k]};"></div></div>
           </div>
         `).join("");
+        const noteHtml = data.ml_note
+          ? `<div class="field-note" style="margin-top:8px; color:#94a3b8;">${escapeHtml(data.ml_note)}</div>`
+          : "";
+        document.getElementById("probsContainer").innerHTML = barsHtml + noteHtml;
       } catch (err) {
         showFormError("Sunucuya bağlanılamadı. FastAPI sunucusunun çalıştığından emin olun.");
       } finally {
