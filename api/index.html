@@ -123,6 +123,8 @@
     .age-group-input input { flex: 1.1; min-width: 76px; }
     .age-group-input select { flex: 1; min-width: 74px; }
     .inline-warn { font-size: 11.5px; color: #fbbf24; margin-top: 8px; display: none; }
+    .field-note { font-size: 11px; color: #94a3b8; margin-top: 5px; min-height: 14px; }
+
     .form-error {
       display: none;
       margin-top: 14px;
@@ -160,6 +162,89 @@
       background: rgba(239, 68, 68, 0.2);
       border-color: #ef4444;
       color: #fca5a5;
+    }
+    .chip.lifestyle.active {
+      background: rgba(234, 179, 8, 0.18);
+      border-color: #eab308;
+      color: #fde047;
+    }
+    .chip.disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .custom-adder {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .custom-adder input {
+      flex: 1;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      background: #0d1424;
+      border-color: #263349;
+    }
+    .btn-mini-add {
+      background: rgba(56, 189, 248, 0.12);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-mini-add:hover { background: rgba(56, 189, 248, 0.22); }
+
+    .extra-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 9px;
+    }
+    .extra-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid #3b82f6;
+      color: #bfdbfe;
+    }
+    .extra-tag.allergy {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+    .extra-tag.lifestyle {
+      background: rgba(234, 179, 8, 0.16);
+      border-color: #eab308;
+      color: #fef08a;
+    }
+    .extra-tag button {
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+      opacity: 0.8;
+    }
+    .extra-tag button:hover { opacity: 1; }
+
+    .sub-block {
+      background: rgba(9, 14, 26, 0.45);
+      border: 1px solid #1e293b;
+      border-radius: 11px;
+      padding: 14px;
+      margin-bottom: 14px;
     }
 
     .drug-list { display: flex; flex-direction: column; gap: 12px; }
@@ -250,7 +335,7 @@
     .risk-banner {
       padding: 16px;
       border-radius: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .risk-banner.Low { background: rgba(34, 197, 94, 0.14); border: 1px solid #22c55e; }
     .risk-banner.Moderate { background: rgba(234, 179, 8, 0.14); border: 1px solid #eab308; }
@@ -275,6 +360,24 @@
       padding: 8px 10px;
       border-radius: 8px;
     }
+
+    .ai-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 11px;
+      padding: 13px 14px;
+      margin-bottom: 16px;
+    }
+    .ai-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .ai-box-head strong { font-size: 12px; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px; }
+    .ai-box-head span { font-size: 10.5px; color: #94a3b8; }
+    .ai-box p { margin: 0; font-size: 13px; line-height: 1.55; color: #e2e8f0; }
 
     .metrics-grid {
       display: grid;
@@ -325,7 +428,7 @@
     <header>
       <div>
         <h1>Klinik İlaç Etkileşimi Karar Destek Sistemi</h1>
-        <p>Yenidoğandan 105+ yaşa yaşam boyu hasta profili, çoklu organ fonksiyonları ve dinamik çoklu ilaç analizi.</p>
+        <p>Yenidoğandan 105+ yaşa yaşam boyu hasta profili, organ fonksiyonları, kronik tanılar ve dinamik çoklu ilaç risk analizi.</p>
       </div>
       <div class="pill-tag" id="catalogBadge">Hibrit CDSS: Farmakoloji Bilgi Tabanı + Tuned Decision Tree</div>
     </header>
@@ -333,18 +436,19 @@
     <div class="preset-bar">
       <span>Hızlı Test Senaryoları:</span>
       <button type="button" class="preset-btn" data-preset="low" onclick="applyPreset('low')">1. Sağlıklı Yetişkin (Düşük Risk)</button>
-      <button type="button" class="preset-btn" data-preset="infant" onclick="applyPreset('infant')">2. 6 Aylık Bebek + Tramadol</button>
-      <button type="button" class="preset-btn" data-preset="triple" onclick="applyPreset('triple')">3. Üçlü Darbe (Triple Whammy)</button>
-      <button type="button" class="preset-btn" data-preset="centenarian" onclick="applyPreset('centenarian')">4. 102 Yaş Polifarmasi + ACB</button>
+      <button type="button" class="preset-btn" data-preset="infant" onclick="applyPreset('infant')">2. 7 Aylık Bebek + Tramadol</button>
+      <button type="button" class="preset-btn" data-preset="triple" onclick="applyPreset('triple')">3. Böbreğe Üçlü Darbe</button>
+      <button type="button" class="preset-btn" data-preset="centenarian" onclick="applyPreset('centenarian')">4. 102 Yaş Çoklu İlaç</button>
       <button type="button" class="preset-btn" data-preset="organ" onclick="applyPreset('organ')">5. Böbrek + Karaciğer Yetmezliği</button>
-      <button type="button" class="preset-btn" data-preset="pregnancy" onclick="applyPreset('pregnancy')">6. Gebelik Kontrendikasyonu</button>
+      <button type="button" class="preset-btn" data-preset="pregnancy" onclick="applyPreset('pregnancy')">6. Gebelik Riski</button>
+      <button type="button" class="preset-btn" data-preset="smoking_resp" onclick="applyPreset('smoking_resp')">7. Sigara + Solunum Yetmezliği</button>
     </div>
 
     <div class="layout">
       <div class="card">
         <form id="clinicalForm">
           <div class="section-header">
-            <h2 class="section-title">1. Yaşam Döngüsü ve Antropometri</h2>
+            <h2 class="section-title">1. Hasta Yaşı ve Fiziksel Bilgileri</h2>
           </div>
           <div class="grid-demo">
             <div>
@@ -376,26 +480,26 @@
             </div>
           </div>
           <div id="pedWarning" class="inline-warn">
-            Not: Pediatrik yaş seçildi; gerçekçi Schwartz eGFR ve mg/kg doz hesabı için kilo ve boy değerlerini çocuğa göre güncellediğinizden emin olun.
+            Not: Çocuk/bebek yaşı seçildi; doğru böbrek süzme hızı ve kilo bazlı doz hesabı için kilo ve boy değerlerini çocuğa göre girin.
           </div>
 
           <div class="divider"></div>
 
           <div class="section-header">
-            <h2 class="section-title">2. Organ Fonksiyonları, Gebelik ve Laboratuvar</h2>
+            <h2 class="section-title">2. Organ Fonksiyonları, Gebelik ve Kan Değerleri</h2>
           </div>
           <div class="grid-3">
             <div>
-              <label>Karaciğer Fonksiyonu</label>
+              <label>Karaciğer Durumu</label>
               <select id="hepatic_status">
                 <option value="Normal" selected>Normal</option>
-                <option value="Child_Pugh_A">Child-Pugh A (Hafif)</option>
-                <option value="Child_Pugh_B">Child-Pugh B (Orta)</option>
-                <option value="Child_Pugh_C">Child-Pugh C (Ağır)</option>
+                <option value="Child_Pugh_A">Hafif Bozukluk (Child-Pugh A)</option>
+                <option value="Child_Pugh_B">Orta Yetmezlik (Child-Pugh B)</option>
+                <option value="Child_Pugh_C">Ağır Yetmezlik (Child-Pugh C)</option>
               </select>
             </div>
             <div>
-              <label>Serum Kreatinin <span>(mg/dL)</span></label>
+              <label>Kreatinin <span>(Böbrek testi, mg/dL)</span></label>
               <input type="number" id="serum_creatinine" placeholder="Örn: 0.9" min="0.1" max="15" step="0.05" required />
             </div>
             <div>
@@ -405,17 +509,18 @@
                 <option value="Gebe">Gebe</option>
                 <option value="Emziren">Emziren</option>
               </select>
+              <div id="pregNote" class="field-note"></div>
             </div>
             <div>
               <label>Potasyum K⁺ <span>(Opsiyonel, mEq/L)</span></label>
               <input type="number" id="potassium_meq_l" placeholder="Örn: 4.2" min="2.0" max="7.5" step="0.1" />
             </div>
             <div>
-              <label>INR Değeri <span>(Opsiyonel)</span></label>
+              <label>INR Pıhtılaşma <span>(Opsiyonel)</span></label>
               <input type="number" id="inr_value" placeholder="Örn: 1.0" min="0.7" max="12" step="0.1" />
             </div>
             <div>
-              <label>Bazal QTc <span>(Opsiyonel, ms)</span></label>
+              <label>EKG QTc Süresi <span>(Opsiyonel, ms)</span></label>
               <input type="number" id="baseline_qtc_ms" placeholder="Örn: 410" min="320" max="650" step="1" />
             </div>
           </div>
@@ -423,23 +528,41 @@
           <div class="divider"></div>
 
           <div class="section-header">
-            <h2 class="section-title">3. Kronik Hastalıklar (ICD-10), Alerjiler & Alışkanlıklar</h2>
+            <h2 class="section-title">3. Kronik Hastalıklar, İlaç Alerjileri ve Alışkanlıklar</h2>
           </div>
-          <label>Mevcut Tanılar (Birden fazla seçilebilir)</label>
-          <div class="chip-grid" id="dxChips" style="margin-bottom: 14px;"></div>
+
+          <div class="sub-block">
+            <label>Mevcut Tanılar <span>(Sık görülenleri seçin veya başka bir kronik hastalık arayıp ekleyin)</span></label>
+            <div class="chip-grid" id="dxChips"></div>
+            <div class="custom-adder">
+              <input type="text" id="extraDxInput" list="dxDatalist" placeholder="Başka hastalık ara veya yaz (ör. Glokom, Gut, Uyku Apnesi, Demans)..." />
+              <datalist id="dxDatalist"></datalist>
+              <button type="button" class="btn-mini-add" onclick="addExtraDx()">+ Tanı Ekle</button>
+            </div>
+            <div class="extra-tags" id="extraDxTags"></div>
+          </div>
 
           <div class="grid-2">
-            <div>
-              <label>Bilinen İlaç Alerjileri</label>
+            <div class="sub-block" style="margin-bottom:0;">
+              <label>Bilinen İlaç Alerjileri <span>(Grup veya 193 ilaçtan biri)</span></label>
               <div class="chip-grid" id="allergyChips"></div>
-            </div>
-            <div>
-              <label>Besin / Bitkisel / Alkol Kullanımı</label>
-              <div class="chip-grid" id="lifestyleChips">
-                <label class="chip"><input type="checkbox" id="alcohol_use" />Alkol Kullanımı</label>
-                <label class="chip"><input type="checkbox" id="grapefruit_use" />Greyfurt Suyu</label>
-                <label class="chip"><input type="checkbox" id="st_johns_wort_use" />Sarı Kantaron</label>
+              <div class="custom-adder">
+                <input type="text" id="extraAllergyInput" list="allergyDatalist" placeholder="Grup, etken madde veya özel alerji (ör. paracetamol, statin)..." />
+                <datalist id="allergyDatalist"></datalist>
+                <button type="button" class="btn-mini-add" onclick="addExtraAllergy()">+ Ekle</button>
               </div>
+              <div class="extra-tags" id="extraAllergyTags"></div>
+            </div>
+
+            <div class="sub-block" style="margin-bottom:0;">
+              <label>Sigara, Alkol, Besin & Bitkisel <span>(İlaç etkisini değiştirenler)</span></label>
+              <div class="chip-grid" id="lifestyleChips"></div>
+              <div class="custom-adder">
+                <input type="text" id="extraLifestyleInput" list="lifestyleDatalist" placeholder="Diğer besin/bitkisel/alışkanlık (ör. Süt ürünleri, Meyan kökü)..." />
+                <datalist id="lifestyleDatalist"></datalist>
+                <button type="button" class="btn-mini-add" onclick="addExtraLifestyle()">+ Ekle</button>
+              </div>
+              <div class="extra-tags" id="extraLifestyleTags"></div>
             </div>
           </div>
 
@@ -476,15 +599,23 @@
             <div class="layer-info" id="layerInfo"></div>
           </div>
 
+          <div class="ai-box" id="aiBox">
+            <div class="ai-box-head">
+              <strong>Yapay Zeka Yorumu (Anlaşılır Özet)</strong>
+              <span id="aiSource"></span>
+            </div>
+            <p id="aiText"></p>
+          </div>
+
           <div class="metrics-grid" id="metricsGrid"></div>
 
           <div class="section-header">
-            <h3 class="section-title">Tespit Edilen Klinik Uyarılar</h3>
+            <h3 class="section-title">Tespit Edilen Uyarılar ve Sebepleri</h3>
           </div>
           <div class="alerts-list" id="alertsList"></div>
 
           <div class="section-header">
-            <h3 class="section-title">Katman 2 — ML Model Sınıf Olasılıkları</h3>
+            <h3 class="section-title">Makine Öğrenmesi Risk Olasılıkları</h3>
           </div>
           <div id="probsContainer"></div>
         </div>
@@ -493,28 +624,15 @@
   </div>
 
   <script>
-    const DIAGNOSES = [
-      { id: "heart_failure", label: "Kalp Yetmezliği (I50)" },
-      { id: "asthma", label: "Astım / KOAH (J45)" },
-      { id: "gi_bleed", label: "GİS Kanama / Ülser (K25)" },
-      { id: "epilepsy", label: "Epilepsi (G40)" },
-      { id: "diabetes", label: "Diyabet (E11)" },
-      { id: "arrhythmia", label: "Aritmi / Uzun QT (I49)" },
-      { id: "ckd", label: "Kronik Böbrek Hast. (N18)" },
-      { id: "cirrhosis", label: "Siroz / Karaciğer (K74)" },
-      { id: "dementia", label: "Demans (F00)" },
-      { id: "parkinson", label: "Parkinson (G20)" },
-    ];
-
-    const ALLERGIES = [
-      { id: "penicillin", label: "Penisilin" },
-      { id: "nsaid", label: "NSAİİ (COX-1)" },
-      { id: "sulfonamide", label: "Sülfonamid" },
-      { id: "cephalosporin", label: "Sefalosporin" },
-    ];
-
     let drugCatalog = [];
     let drugMap = {};
+    let dxCatalog = [];
+    let allergyCatalog = [];
+    let lifestyleCatalog = [];
+
+    let extraDx = [];
+    let extraAllergies = [];
+    let extraLifestyle = [];
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, s => ({
@@ -537,13 +655,22 @@
       document.querySelectorAll(".preset-btn").forEach(btn => btn.classList.remove("active"));
     }
 
+    function getAgeYears() {
+      const raw = document.getElementById("age_value").value.trim();
+      if (!raw) return null;
+      const ageVal = parseInt(raw, 10);
+      if (isNaN(ageVal) || ageVal <= 0) return null;
+      const unit = document.getElementById("age_unit").value;
+      if (unit === "gun") return ageVal / 365.25;
+      if (unit === "ay") return ageVal / 12.0;
+      return ageVal;
+    }
+
     function getRecommendedDose(drugName) {
       const info = drugMap[drugName];
       if (!info) return "";
-      const ageVal = parseInt(document.getElementById("age_value").value, 10) || 30;
-      const unit = document.getElementById("age_unit").value;
+      const ageYears = getAgeYears() ?? 30;
       const weight = parseFloat(document.getElementById("weight_kg").value) || 70;
-      const ageYears = unit === "gun" ? ageVal / 365.25 : (unit === "ay" ? ageVal / 12 : ageVal);
 
       let maxDose = info.adult_max_mg;
       if (ageYears < 18 && weight < 40) {
@@ -555,43 +682,214 @@
 
     function syncFormGuards() {
       const sex = document.getElementById("sex").value;
+      const ageYears = getAgeYears();
+      const weight = parseFloat(document.getElementById("weight_kg").value);
+
+      // 1) Gebelik / Emzirme kilidi (yalnızca 12-55 yaş arası kadınlarda aktif)
       const pregEl = document.getElementById("pregnancy_lactation");
+      const pregNote = document.getElementById("pregNote");
+
       if (sex === "M") {
         pregEl.value = "Yok";
         pregEl.disabled = true;
+        pregNote.textContent = "Erkek hastalarda devre dışıdır.";
+      } else if (ageYears !== null && ageYears < 12) {
+        pregEl.value = "Yok";
+        pregEl.disabled = true;
+        pregNote.textContent = "12 yaş altında devre dışıdır.";
+      } else if (ageYears !== null && ageYears > 55) {
+        pregEl.value = "Yok";
+        pregEl.disabled = true;
+        pregNote.textContent = "55 yaş üstünde devre dışıdır.";
       } else {
         pregEl.disabled = false;
+        pregNote.textContent = sex === "F" ? "12–55 yaş arası kadınlarda aktiftir." : "";
       }
 
-      const ageVal = parseInt(document.getElementById("age_value").value, 10);
-      const unit = document.getElementById("age_unit").value;
-      const weight = parseFloat(document.getElementById("weight_kg").value);
-      const isChild = !isNaN(ageVal) && (unit === "gun" || unit === "ay" || (unit === "yil" && ageVal < 12));
+      // 2) Pediatrik kilo/boy uyarı notu
+      const isChild = ageYears !== null && ageYears < 12;
       document.getElementById("pedWarning").style.display = (isChild && !isNaN(weight) && weight > 45) ? "block" : "none";
+
+      // 3) 10 yaş altında sigara & alkol alışkanlığı kilidi
+      const lockAdultHabits = ageYears !== null && ageYears < 10;
+      document.querySelectorAll('#lifestyleChips .chip[data-adult-only="true"]').forEach(lbl => {
+        const inp = lbl.querySelector("input");
+        if (lockAdultHabits) {
+          inp.checked = false;
+          inp.disabled = true;
+          lbl.classList.remove("active");
+          lbl.classList.add("disabled");
+          lbl.title = "10 yaş altında devre dışıdır";
+        } else {
+          inp.disabled = false;
+          lbl.classList.remove("disabled");
+          lbl.title = "";
+        }
+      });
     }
 
-    function renderChips() {
+    function renderCatalogControls() {
       const dxContainer = document.getElementById("dxChips");
-      DIAGNOSES.forEach(d => {
-        const lbl = document.createElement("label");
-        lbl.className = "chip";
-        lbl.innerHTML = `<input type="checkbox" value="${d.id}" />${d.label}`;
-        lbl.querySelector("input").addEventListener("change", (e) => lbl.classList.toggle("active", e.target.checked));
-        dxContainer.appendChild(lbl);
+      const dxDatalist = document.getElementById("dxDatalist");
+      dxContainer.innerHTML = "";
+      dxDatalist.innerHTML = "";
+
+      dxCatalog.forEach(d => {
+        if (d.core) {
+          const lbl = document.createElement("label");
+          lbl.className = "chip";
+          lbl.innerHTML = `<input type="checkbox" value="${d.id}" />${escapeHtml(d.label)}`;
+          lbl.querySelector("input").addEventListener("change", (e) => lbl.classList.toggle("active", e.target.checked));
+          dxContainer.appendChild(lbl);
+        } else {
+          const opt = document.createElement("option");
+          opt.value = d.label;
+          dxDatalist.appendChild(opt);
+        }
       });
 
       const alContainer = document.getElementById("allergyChips");
-      ALLERGIES.forEach(a => {
-        const lbl = document.createElement("label");
-        lbl.className = "chip allergy";
-        lbl.innerHTML = `<input type="checkbox" value="${a.id}" />${a.label}`;
-        lbl.querySelector("input").addEventListener("change", (e) => lbl.classList.toggle("active", e.target.checked));
-        alContainer.appendChild(lbl);
+      const alDatalist = document.getElementById("allergyDatalist");
+      alContainer.innerHTML = "";
+      alDatalist.innerHTML = "";
+
+      allergyCatalog.forEach(a => {
+        if (a.core) {
+          const lbl = document.createElement("label");
+          lbl.className = "chip allergy";
+          lbl.innerHTML = `<input type="checkbox" value="${a.id}" />${escapeHtml(a.label)}`;
+          lbl.querySelector("input").addEventListener("change", (e) => lbl.classList.toggle("active", e.target.checked));
+          alContainer.appendChild(lbl);
+        } else {
+          const opt = document.createElement("option");
+          opt.value = a.label;
+          alDatalist.appendChild(opt);
+        }
+      });
+      drugCatalog.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d.drug;
+        alDatalist.appendChild(opt);
       });
 
-      document.querySelectorAll("#lifestyleChips .chip").forEach(lbl => {
-        lbl.querySelector("input").addEventListener("change", (e) => lbl.classList.toggle("active", e.target.checked));
+      const lsContainer = document.getElementById("lifestyleChips");
+      const lsDatalist = document.getElementById("lifestyleDatalist");
+      lsContainer.innerHTML = "";
+      lsDatalist.innerHTML = "";
+
+      lifestyleCatalog.forEach(l => {
+        if (l.core) {
+          const lbl = document.createElement("label");
+          lbl.className = "chip lifestyle";
+          if (l.adult_only) lbl.setAttribute("data-adult-only", "true");
+          lbl.innerHTML = `<input type="checkbox" value="${l.id}" />${escapeHtml(l.label)}`;
+          lbl.querySelector("input").addEventListener("change", (e) => lbl.classList.toggle("active", e.target.checked));
+          lsContainer.appendChild(lbl);
+        } else {
+          const opt = document.createElement("option");
+          opt.value = l.label;
+          lsDatalist.appendChild(opt);
+        }
       });
+    }
+
+    function renderExtraTags(containerId, items, cssClass, removeFnName) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = items.map((item, idx) => `
+        <span class="extra-tag ${cssClass}">
+          ${escapeHtml(item.label)}
+          <button type="button" onclick="${removeFnName}(${idx})" title="Kaldır">&times;</button>
+        </span>
+      `).join("");
+    }
+
+    function addExtraDx(rawOverride = null) {
+      const inp = document.getElementById("extraDxInput");
+      const raw = (rawOverride !== null ? rawOverride : inp.value).trim();
+      if (!raw) return;
+
+      const low = raw.toLowerCase();
+      const found = dxCatalog.find(d => d.id === low || d.label.toLowerCase() === low);
+
+      if (found && found.core) {
+        const cb = document.querySelector(`#dxChips input[value="${found.id}"]`);
+        if (cb) {
+          cb.checked = true;
+          cb.closest(".chip").classList.add("active");
+        }
+      } else {
+        const item = found ? { id: found.id, label: found.label } : { id: raw, label: raw };
+        if (!extraDx.some(x => x.id.toLowerCase() === item.id.toLowerCase())) {
+          extraDx.push(item);
+          renderExtraTags("extraDxTags", extraDx, "", "removeExtraDx");
+        }
+      }
+      if (rawOverride === null) inp.value = "";
+    }
+
+    function removeExtraDx(idx) {
+      extraDx.splice(idx, 1);
+      renderExtraTags("extraDxTags", extraDx, "", "removeExtraDx");
+    }
+
+    function addExtraAllergy(rawOverride = null) {
+      const inp = document.getElementById("extraAllergyInput");
+      const raw = (rawOverride !== null ? rawOverride : inp.value).trim();
+      if (!raw) return;
+
+      const low = raw.toLowerCase();
+      const found = allergyCatalog.find(a => a.id === low || a.label.toLowerCase() === low);
+
+      if (found && found.core) {
+        const cb = document.querySelector(`#allergyChips input[value="${found.id}"]`);
+        if (cb) {
+          cb.checked = true;
+          cb.closest(".chip").classList.add("active");
+        }
+      } else {
+        const item = found
+          ? { id: found.id, label: found.label }
+          : (drugMap[low] ? { id: low, label: `Etken Madde: ${low}` } : { id: raw, label: raw });
+        if (!extraAllergies.some(x => x.id.toLowerCase() === item.id.toLowerCase())) {
+          extraAllergies.push(item);
+          renderExtraTags("extraAllergyTags", extraAllergies, "allergy", "removeExtraAllergy");
+        }
+      }
+      if (rawOverride === null) inp.value = "";
+    }
+
+    function removeExtraAllergy(idx) {
+      extraAllergies.splice(idx, 1);
+      renderExtraTags("extraAllergyTags", extraAllergies, "allergy", "removeExtraAllergy");
+    }
+
+    function addExtraLifestyle(rawOverride = null) {
+      const inp = document.getElementById("extraLifestyleInput");
+      const raw = (rawOverride !== null ? rawOverride : inp.value).trim();
+      if (!raw) return;
+
+      const low = raw.toLowerCase();
+      const found = lifestyleCatalog.find(l => l.id === low || l.label.toLowerCase() === low);
+
+      if (found && found.core) {
+        const cb = document.querySelector(`#lifestyleChips input[value="${found.id}"]`);
+        if (cb && !cb.disabled) {
+          cb.checked = true;
+          cb.closest(".chip").classList.add("active");
+        }
+      } else {
+        const item = found ? { id: found.id, label: found.label } : { id: raw, label: raw };
+        if (!extraLifestyle.some(x => x.id.toLowerCase() === item.id.toLowerCase())) {
+          extraLifestyle.push(item);
+          renderExtraTags("extraLifestyleTags", extraLifestyle, "lifestyle", "removeExtraLifestyle");
+        }
+      }
+      if (rawOverride === null) inp.value = "";
+    }
+
+    function removeExtraLifestyle(idx) {
+      extraLifestyle.splice(idx, 1);
+      renderExtraTags("extraLifestyleTags", extraLifestyle, "lifestyle", "removeExtraLifestyle");
     }
 
     function addDrugRow(defaultDrug = "", customDose = null) {
@@ -605,6 +903,7 @@
           !q ||
           d.drug.toLowerCase().includes(q) ||
           d.drug_class.toLowerCase().includes(q) ||
+          (d.drug_class_tr || "").toLowerCase().includes(q) ||
           d.atc_class.toLowerCase().includes(q)
         );
 
@@ -621,7 +920,7 @@
           : (q ? filtered[0].drug : "");
 
         html += filtered.map(d =>
-          `<option value="${d.drug}" ${d.drug === effectiveSelected ? "selected" : ""}>${d.drug} [${d.atc_class} • ${d.drug_class}]</option>`
+          `<option value="${d.drug}" ${d.drug === effectiveSelected ? "selected" : ""}>${d.drug} — ${d.drug_class_tr || d.drug_class} [${d.atc_class}]</option>`
         ).join("");
         return html;
       };
@@ -631,7 +930,7 @@
       row.innerHTML = `
         <div>
           <label>Etken Madde <span style="color:#38bdf8;">(${drugCatalog.length} İlaç)</span></label>
-          <input type="text" class="drug-search" placeholder="İlaç adı, ATC kodu veya sınıf ara (ör. warfarin, nsaid, statin)..." />
+          <input type="text" class="drug-search" placeholder="İlaç adı veya grubu ara (ör. warfarin, ağrı kesici, tansiyon, antibiyotik)..." />
           <select class="drug-select" required>${renderOptions()}</select>
           <div class="drug-hint"></div>
         </div>
@@ -650,11 +949,11 @@
       const updateHint = (autoDose = false) => {
         const info = drugMap[selectEl.value];
         if (!info) {
-          hintEl.textContent = "Listeden bir etken madde seçin veya yukarıdaki kutudan arayın.";
+          hintEl.textContent = "Listeden bir ilaç seçin veya yukarıdaki kutudan Türkçe grup/ilaç adıyla arayın.";
           if (autoDose) doseEl.value = "";
           return;
         }
-        hintEl.textContent = `Erişkin Maks: ${info.adult_max_mg} mg/gün | Pediatrik: ${info.ped_max_mg_kg} mg/kg/gün${info.nti ? " • Dar Terapötik İndeks (NTI)" : ""}`;
+        hintEl.textContent = `Günlük Üst Sınır: ${info.adult_max_mg} mg (Çocuk: ${info.ped_max_mg_kg} mg/kg)${info.nti ? " • Hassas Dozlu İlaç (NTI)" : ""}`;
         if (autoDose) {
           doseEl.value = getRecommendedDose(selectEl.value);
         }
@@ -693,19 +992,6 @@
       });
     }
 
-    function setLifestyle(alc, gf, sjw) {
-      const items = [
-        ["alcohol_use", alc],
-        ["grapefruit_use", gf],
-        ["st_johns_wort_use", sjw],
-      ];
-      items.forEach(([id, val]) => {
-        const inp = document.getElementById(id);
-        inp.checked = val;
-        inp.closest(".chip").classList.toggle("active", val);
-      });
-    }
-
     function resetForm() {
       clearActivePreset();
       showFormError("");
@@ -724,7 +1010,18 @@
 
       setChipGroup("#dxChips .chip", []);
       setChipGroup("#allergyChips .chip", []);
-      setLifestyle(false, false, false);
+      setChipGroup("#lifestyleChips .chip", []);
+
+      extraDx = [];
+      extraAllergies = [];
+      extraLifestyle = [];
+      renderExtraTags("extraDxTags", extraDx, "", "removeExtraDx");
+      renderExtraTags("extraAllergyTags", extraAllergies, "allergy", "removeExtraAllergy");
+      renderExtraTags("extraLifestyleTags", extraLifestyle, "lifestyle", "removeExtraLifestyle");
+
+      document.getElementById("extraDxInput").value = "";
+      document.getElementById("extraAllergyInput").value = "";
+      document.getElementById("extraLifestyleInput").value = "";
 
       const list = document.getElementById("drugList");
       list.innerHTML = "";
@@ -741,53 +1038,59 @@
           age_value: 32, age_unit: "yil", sex: "F", weight_kg: 65, height_cm: 168,
           hepatic_status: "Normal", serum_creatinine: 0.85, pregnancy_lactation: "Yok",
           potassium_meq_l: 4.2, inr_value: 1.0, baseline_qtc_ms: 410,
-          dx: [], allergies: [], lifestyle: [false, false, false],
+          dx: [], allergies: [], lifestyle: [],
           drugs: [["paracetamol", 1000]]
         },
         infant: {
-          age_value: 6, age_unit: "ay", sex: "M", weight_kg: 7.5, height_cm: 67,
+          age_value: 7, age_unit: "ay", sex: "F", weight_kg: 8.0, height_cm: 69,
           hepatic_status: "Normal", serum_creatinine: 0.35, pregnancy_lactation: "Yok",
           potassium_meq_l: 4.4, inr_value: 1.0, baseline_qtc_ms: 400,
-          dx: [], allergies: [], lifestyle: [false, false, false],
+          dx: [], allergies: [], lifestyle: [],
           drugs: [["tramadol", 15]]
         },
         triple: {
           age_value: 76, age_unit: "yil", sex: "F", weight_kg: 68, height_cm: 162,
           hepatic_status: "Normal", serum_creatinine: 1.35, pregnancy_lactation: "Yok",
           potassium_meq_l: 4.8, inr_value: 1.0, baseline_qtc_ms: 430,
-          dx: [], allergies: [], lifestyle: [false, false, false],
+          dx: [], allergies: [], lifestyle: [],
           drugs: [["lisinopril", 20], ["furosemide", 40], ["ibuprofen", 1200]]
         },
         centenarian: {
           age_value: 102, age_unit: "yil", sex: "F", weight_kg: 46, height_cm: 152,
           hepatic_status: "Normal", serum_creatinine: 0.75, pregnancy_lactation: "Yok",
           potassium_meq_l: 4.1, inr_value: 1.0, baseline_qtc_ms: 440,
-          dx: ["dementia"], allergies: [], lifestyle: [false, false, false],
+          dx: ["dementia"], allergies: [], lifestyle: [],
           drugs: [["amitriptyline", 50], ["diphenhydramine", 50], ["alprazolam", 1]]
         },
         organ: {
           age_value: 67, age_unit: "yil", sex: "M", weight_kg: 78, height_cm: 174,
           hepatic_status: "Child_Pugh_C", serum_creatinine: 2.8, pregnancy_lactation: "Yok",
           potassium_meq_l: 5.1, inr_value: 1.4, baseline_qtc_ms: 435,
-          dx: ["heart_failure", "diabetes"], allergies: [], lifestyle: [false, false, false],
+          dx: ["heart_failure", "diabetes"], allergies: [], lifestyle: [],
           drugs: [["metformin", 1000], ["verapamil", 240]]
         },
         pregnancy: {
           age_value: 29, age_unit: "yil", sex: "F", weight_kg: 64, height_cm: 165,
           hepatic_status: "Normal", serum_creatinine: 0.75, pregnancy_lactation: "Gebe",
           potassium_meq_l: 4.1, inr_value: 1.0, baseline_qtc_ms: 405,
-          dx: [], allergies: [], lifestyle: [false, false, false],
+          dx: [], allergies: [], lifestyle: [],
           drugs: [["lisinopril", 10]]
+        },
+        smoking_resp: {
+          age_value: 62, age_unit: "yil", sex: "M", weight_kg: 74, height_cm: 175,
+          hepatic_status: "Normal", serum_creatinine: 1.0, pregnancy_lactation: "Yok",
+          potassium_meq_l: 4.2, inr_value: 1.0, baseline_qtc_ms: 415,
+          dx: ["respiratory_failure"], allergies: [], lifestyle: ["smoking"],
+          drugs: [["theophylline", 400], ["morphine", 30]]
         }
       };
 
       const p = presets[key];
       if (!p) return;
 
-      clearActivePreset();
+      resetForm();
       const activeBtn = document.querySelector(`.preset-btn[data-preset="${key}"]`);
       if (activeBtn) activeBtn.classList.add("active");
-      showFormError("");
 
       document.getElementById("age_value").value = p.age_value;
       document.getElementById("age_unit").value = p.age_unit;
@@ -801,9 +1104,9 @@
       document.getElementById("inr_value").value = p.inr_value;
       document.getElementById("baseline_qtc_ms").value = p.baseline_qtc_ms;
 
-      setChipGroup("#dxChips .chip", p.dx);
-      setChipGroup("#allergyChips .chip", p.allergies);
-      setLifestyle(...p.lifestyle);
+      p.dx.forEach(d => addExtraDx(d));
+      p.allergies.forEach(a => addExtraAllergy(a));
+      p.lifestyle.forEach(l => addExtraLifestyle(l));
 
       const list = document.getElementById("drugList");
       list.innerHTML = "";
@@ -814,7 +1117,6 @@
     }
 
     async function init() {
-      renderChips();
       ["sex", "age_value", "age_unit", "weight_kg"].forEach(id => {
         const el = document.getElementById(id);
         el.addEventListener("change", syncFormGuards);
@@ -827,16 +1129,34 @@
         }
       });
 
+      [
+        ["extraDxInput", () => addExtraDx()],
+        ["extraAllergyInput", () => addExtraAllergy()],
+        ["extraLifestyleInput", () => addExtraLifestyle()],
+      ].forEach(([id, fn]) => {
+        document.getElementById(id).addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            fn();
+          }
+        });
+      });
+
       try {
         const res = await fetch("/catalog");
         const data = await res.json();
         drugCatalog = data.drugs || [];
         drugCatalog.forEach(d => { drugMap[d.drug] = d; });
+        dxCatalog = data.diagnoses || [];
+        allergyCatalog = data.allergies || [];
+        lifestyleCatalog = data.lifestyle || [];
+
+        renderCatalogControls();
         document.getElementById("catalogBadge").textContent =
-          `Hibrit CDSS: ${drugCatalog.length} Etken Madde + Tuned Decision Tree`;
+          `Hibrit CDSS: ${drugCatalog.length} İlaç • ${dxCatalog.length} Tanı • Tuned Decision Tree`;
       } catch (err) {
         document.getElementById("emptyState").textContent =
-          "İlaç kataloğu yüklenemedi. FastAPI sunucusunun çalıştığından emin olun.";
+          "Klinik katalog yüklenemedi. FastAPI sunucusunun çalıştığından emin olun.";
         return;
       }
 
@@ -856,8 +1176,19 @@
       e.preventDefault();
       showFormError("");
 
-      const diagnoses = Array.from(document.querySelectorAll("#dxChips input:checked")).map(i => i.value);
-      const allergies = Array.from(document.querySelectorAll("#allergyChips input:checked")).map(i => i.value);
+      // Kullanıcı kutuya yazıp "+ Ekle"ye basmayı unuttuysa otomatik ekle
+      if (document.getElementById("extraDxInput").value.trim()) addExtraDx();
+      if (document.getElementById("extraAllergyInput").value.trim()) addExtraAllergy();
+      if (document.getElementById("extraLifestyleInput").value.trim()) addExtraLifestyle();
+
+      const checkedDx = Array.from(document.querySelectorAll("#dxChips input:checked")).map(i => i.value);
+      const checkedAllergies = Array.from(document.querySelectorAll("#allergyChips input:checked")).map(i => i.value);
+      const checkedLifestyle = Array.from(document.querySelectorAll("#lifestyleChips input:checked")).map(i => i.value);
+
+      const diagnoses = [...new Set([...checkedDx, ...extraDx.map(x => x.id)])];
+      const allergies = [...new Set([...checkedAllergies, ...extraAllergies.map(x => x.id)])];
+      const lifestyle_factors = [...new Set([...checkedLifestyle, ...extraLifestyle.map(x => x.id)])];
+
       const drugs = Array.from(document.querySelectorAll(".drug-row")).map(row => ({
         drug: row.querySelector(".drug-select").value,
         dose_mg: parseFloat(row.querySelector(".dose-input").value),
@@ -882,9 +1213,10 @@
         baseline_qtc_ms: parseOptionalFloat("baseline_qtc_ms"),
         diagnoses,
         allergies,
-        alcohol_use: document.getElementById("alcohol_use").checked,
-        grapefruit_use: document.getElementById("grapefruit_use").checked,
-        st_johns_wort_use: document.getElementById("st_johns_wort_use").checked,
+        alcohol_use: lifestyle_factors.includes("alcohol"),
+        grapefruit_use: lifestyle_factors.includes("grapefruit"),
+        st_johns_wort_use: lifestyle_factors.includes("st_johns_wort"),
+        lifestyle_factors,
         drugs,
       };
 
@@ -910,28 +1242,36 @@
 
         const banner = document.getElementById("riskBanner");
         banner.className = `risk-banner ${data.final_risk_en}`;
-        document.getElementById("riskBadge").textContent = `${data.final_risk_tr} Risk (${data.final_risk_en})${data.hard_stop ? " • SERT DURDURMA" : ""}`;
+        document.getElementById("riskBadge").textContent = `${data.final_risk_tr} Risk (${data.final_risk_en})${data.hard_stop ? " • GÜVENLİK ENGELİ" : ""}`;
         document.getElementById("riskSummary").textContent = data.summary;
 
         const mlLabel = data.ml_pred_tr ? `${data.ml_pred_tr} (${data.ml_pred_en})` : data.ml_pred_en;
-        document.getElementById("layerInfo").innerHTML = `<strong>Katman 1 (Kural Motoru):</strong> ${data.hard_stop ? "Mutlak Kontrendikasyon Tetiklendi" : "Sert engel yok"} &nbsp;|&nbsp; <strong>Katman 2 (ML Tahmini):</strong> ${mlLabel}`;
+        document.getElementById("layerInfo").innerHTML = `<strong>Katman 1 (Klinik Kural Motoru):</strong> ${data.hard_stop ? "Kritik Yasak / Engel Tetiklendi" : "Doğrudan yasak yok"} &nbsp;|&nbsp; <strong>Katman 2 (ML Tahmini):</strong> ${mlLabel}`;
+
+        if (data.ai_explanation && data.ai_explanation.text) {
+          document.getElementById("aiBox").style.display = "block";
+          document.getElementById("aiSource").textContent = data.ai_explanation.source || "";
+          document.getElementById("aiText").textContent = data.ai_explanation.text;
+        } else {
+          document.getElementById("aiBox").style.display = "none";
+        }
 
         const m = data.metrics;
         document.getElementById("metricsGrid").innerHTML = `
-          <div class="metric-card"><span>Yaş / Gelişim Evresi</span><strong>${m.age_years} Yıl (${m.age_group})</strong><small>BSA: ${m.bsa_m2} m²</small></div>
-          <div class="metric-card"><span>eGFR (${m.egfr_method})</span><strong>${m.egfr} mL/dk/1.73m²</strong><small>${m.egfr_stage || ""}</small></div>
-          <div class="metric-card"><span>Tisdale QTc / ACB Yükü</span><strong>${m.tisdale_qt_score} puan / ${m.acb_total_score} ACB</strong><small>Maks Doz Oranı: ${m.max_dose_ratio}x</small></div>
-          <div class="metric-card"><span>İkili Etkileşim Sayısı</span><strong>${m.ddi_major_count} Majör • ${m.ddi_moderate_count} Orta</strong><small>Toplam ${drugs.length} etken madde</small></div>
+          <div class="metric-card"><span>Yaş / Yaşam Dönemi</span><strong>${m.age_years} Yıl (${m.age_group_tr || m.age_group})</strong><small>Vücut Yüzey Alanı: ${m.bsa_m2} m²</small></div>
+          <div class="metric-card"><span>Böbrek Süzme Hızı (eGFR)</span><strong>${m.egfr} mL/dk</strong><small>${m.egfr_stage || m.egfr_method}</small></div>
+          <div class="metric-card"><span>Kalp Ritmi (QTc) / Zihin Yükü (ACB)</span><strong>${m.tisdale_qt_score} puan / ${m.acb_total_score} puan</strong><small>En Yüksek Doz Oranı: ${m.max_dose_ratio}x (1x üstü aşım)</small></div>
+          <div class="metric-card"><span>İlaç Çakışma Özeti</span><strong>${m.ddi_major_count} Ciddi • ${m.ddi_moderate_count} Orta</strong><small>Analiz edilen: ${drugs.length} ilaç</small></div>
         `;
 
         const alertsDiv = document.getElementById("alertsList");
         if (!data.alerts || data.alerts.length === 0) {
-          alertsDiv.innerHTML = `<div class="alert-item info"><strong>Kritik Uyarı Saptanmadı</strong><p>Girilen ilaç ve hasta profili için majör kontrendikasyon tespit edilmedi.</p></div>`;
+          alertsDiv.innerHTML = `<div class="alert-item info"><strong>Kritik Uyarı Saptanmadı</strong><p>Girilen ilaç ve hasta profili için ciddi bir çakışma tespit edilmedi.</p></div>`;
         } else {
           alertsDiv.innerHTML = data.alerts.map(a => `
             <div class="alert-item ${a.level}">
-              <strong>${a.title}</strong>
-              <p>${a.detail}</p>
+              <strong>${escapeHtml(a.title)}</strong>
+              <p>${escapeHtml(a.detail)}</p>
             </div>
           `).join("");
         }
