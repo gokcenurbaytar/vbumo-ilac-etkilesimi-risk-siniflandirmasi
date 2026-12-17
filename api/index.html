@@ -421,6 +421,32 @@
     .prob-label { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; color: #cbd5e1; }
     .prob-bar-bg { height: 8px; background: #090e1a; border-radius: 999px; overflow: hidden; }
     .prob-bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .drug-picker { position: relative; }
+    .drug-dropdown {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      max-height: 220px;
+      overflow-y: auto;
+      background: #0d1424;
+      border: 1px solid #38bdf8;
+      border-radius: 9px;
+      z-index: 40;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+    .drug-dropdown.open { display: block; }
+    .drug-option-item {
+      padding: 9px 12px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+      cursor: pointer;
+      border-bottom: 1px solid #172136;
+    }
+    .drug-option-item:last-child { border-bottom: none; }
+    .drug-option-item:hover { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .drug-empty-item { padding: 10px 12px; font-size: 12px; color: #94a3b8; }
   </style>
 </head>
 <body>
@@ -430,7 +456,7 @@
         <h1>Klinik İlaç Etkileşimi Karar Destek Sistemi</h1>
         <p>Yenidoğandan 105+ yaşa yaşam boyu hasta profili, organ fonksiyonları, kronik tanılar ve dinamik çoklu ilaç risk analizi.</p>
       </div>
-      <div class="pill-tag" id="catalogBadge">Hibrit CDSS: Farmakoloji Bilgi Tabanı + Tuned Decision Tree</div>
+      <div class="pill-tag" id="catalogBadge">Klinik Karar Destek Sistemi</div>
     </header>
 
     <div class="preset-bar">
@@ -532,10 +558,10 @@
           </div>
 
           <div class="sub-block">
-            <label>Mevcut Tanılar <span>(Sık görülenleri seçin veya başka bir kronik hastalık arayıp ekleyin)</span></label>
+            <label>Mevcut Tanılar</label>
             <div class="chip-grid" id="dxChips"></div>
             <div class="custom-adder">
-              <input type="text" id="extraDxInput" list="dxDatalist" placeholder="Başka hastalık ara veya yaz (ör. Glokom, Gut, Uyku Apnesi, Demans)..." />
+              <input type="text" id="extraDxInput" list="dxDatalist" placeholder="Başka hastalık ekle..." />
               <datalist id="dxDatalist"></datalist>
               <button type="button" class="btn-mini-add" onclick="addExtraDx()">+ Tanı Ekle</button>
             </div>
@@ -544,10 +570,10 @@
 
           <div class="grid-2">
             <div class="sub-block" style="margin-bottom:0;">
-              <label>Bilinen İlaç Alerjileri <span>(Grup veya 193 ilaçtan biri)</span></label>
+              <label>İlaç Alerjileri</label>
               <div class="chip-grid" id="allergyChips"></div>
               <div class="custom-adder">
-                <input type="text" id="extraAllergyInput" list="allergyDatalist" placeholder="Grup, etken madde veya özel alerji (ör. paracetamol, statin)..." />
+                <input type="text" id="extraAllergyInput" list="allergyDatalist" placeholder="Alerji veya ilaç adı yaz..." />
                 <datalist id="allergyDatalist"></datalist>
                 <button type="button" class="btn-mini-add" onclick="addExtraAllergy()">+ Ekle</button>
               </div>
@@ -555,10 +581,10 @@
             </div>
 
             <div class="sub-block" style="margin-bottom:0;">
-              <label>Sigara, Alkol, Besin & Bitkisel <span>(İlaç etkisini değiştirenler)</span></label>
+              <label>Sigara, Alkol, Besin ve Bitkisel</label>
               <div class="chip-grid" id="lifestyleChips"></div>
               <div class="custom-adder">
-                <input type="text" id="extraLifestyleInput" list="lifestyleDatalist" placeholder="Diğer besin/bitkisel/alışkanlık (ör. Süt ürünleri, Meyan kökü)..." />
+                <input type="text" id="extraLifestyleInput" list="lifestyleDatalist" placeholder="Diğer besin, bitki veya alışkanlık ekle..." />
                 <datalist id="lifestyleDatalist"></datalist>
                 <button type="button" class="btn-mini-add" onclick="addExtraLifestyle()">+ Ekle</button>
               </div>
@@ -601,8 +627,7 @@
 
           <div class="ai-box" id="aiBox">
             <div class="ai-box-head">
-              <strong>Yapay Zeka Yorumu (Anlaşılır Özet)</strong>
-              <span id="aiSource"></span>
+              <strong>Yapay Zeka Özeti</strong>
             </div>
             <p id="aiText"></p>
           </div>
@@ -911,16 +936,9 @@
           return `<option value="" disabled selected>Eşleşen ilaç bulunamadı ("${escapeHtml(filterText)}")</option>`;
         }
 
-        let html = "";
-        if (!q) {
-          html += `<option value="" ${!selectedVal ? "selected" : ""}>-- Etken madde seçiniz --</option>`;
-        }
-        const effectiveSelected = filtered.some(d => d.drug === selectedVal)
-          ? selectedVal
-          : (q ? filtered[0].drug : "");
-
+        let html = `<option value="" ${!selectedVal ? "selected" : ""}>-- Etken madde seçiniz --</option>`;
         html += filtered.map(d =>
-          `<option value="${d.drug}" ${d.drug === effectiveSelected ? "selected" : ""}>${d.drug} — ${d.drug_class_tr || d.drug_class} [${d.atc_class}]</option>`
+          `<option value="${d.drug}" ${d.drug === selectedVal ? "selected" : ""}>${d.drug} — ${d.drug_class_tr || d.drug_class} [${d.atc_class}]</option>`
         ).join("");
         return html;
       };
@@ -929,8 +947,11 @@
 
       row.innerHTML = `
         <div>
-          <label>Etken Madde <span style="color:#38bdf8;">(${drugCatalog.length} İlaç)</span></label>
-          <input type="text" class="drug-search" placeholder="İlaç adı veya grubu ara (ör. warfarin, ağrı kesici, tansiyon, antibiyotik)..." />
+          <label>Etken Madde</label>
+          <div class="drug-picker">
+            <input type="text" class="drug-search" placeholder="İlaç adı veya grubu ara..." autocomplete="off" />
+            <div class="drug-dropdown"></div>
+          </div>
           <select class="drug-select" required>${renderOptions()}</select>
           <div class="drug-hint"></div>
         </div>
@@ -942,6 +963,7 @@
       `;
 
       const searchEl = row.querySelector(".drug-search");
+      const dropdownEl = row.querySelector(".drug-dropdown");
       const selectEl = row.querySelector(".drug-select");
       const doseEl = row.querySelector(".dose-input");
       const hintEl = row.querySelector(".drug-hint");
@@ -949,25 +971,87 @@
       const updateHint = (autoDose = false) => {
         const info = drugMap[selectEl.value];
         if (!info) {
-          hintEl.textContent = "Listeden bir ilaç seçin veya yukarıdaki kutudan Türkçe grup/ilaç adıyla arayın.";
+          hintEl.textContent = "";
           if (autoDose) doseEl.value = "";
           return;
         }
-        hintEl.textContent = `Günlük Üst Sınır: ${info.adult_max_mg} mg (Çocuk: ${info.ped_max_mg_kg} mg/kg)${info.nti ? " • Hassas Dozlu İlaç (NTI)" : ""}`;
+        hintEl.textContent = `Üst sınır: ${info.adult_max_mg} mg`;
         if (autoDose) {
           doseEl.value = getRecommendedDose(selectEl.value);
         }
       };
 
+      const closeDropdown = () => {
+        dropdownEl.classList.remove("open");
+      };
+
+      const selectDrugItem = (drugName) => {
+        selectEl.innerHTML = renderOptions("", drugName);
+        selectEl.value = drugName;
+        updateHint(true);
+        searchEl.value = "";
+        closeDropdown();
+      };
+
+      const renderDropdownList = (filterText) => {
+        const q = filterText.trim().toLowerCase();
+        const matches = drugCatalog.filter(d =>
+          !q ||
+          d.drug.toLowerCase().includes(q) ||
+          d.drug_class.toLowerCase().includes(q) ||
+          (d.drug_class_tr || "").toLowerCase().includes(q) ||
+          d.atc_class.toLowerCase().includes(q)
+        );
+
+        if (matches.length === 0) {
+          dropdownEl.innerHTML = `<div class="drug-empty-item">Eşleşen ilaç bulunamadı</div>`;
+        } else {
+          dropdownEl.innerHTML = matches.slice(0, 40).map(d =>
+            `<div class="drug-option-item" data-drug="${escapeHtml(d.drug)}">${escapeHtml(d.drug)} — ${escapeHtml(d.drug_class_tr || d.drug_class)} [${escapeHtml(d.atc_class)}]</div>`
+          ).join("");
+
+          dropdownEl.querySelectorAll(".drug-option-item").forEach(item => {
+            item.addEventListener("mousedown", (ev) => {
+              ev.preventDefault();
+              selectDrugItem(item.getAttribute("data-drug"));
+            });
+          });
+        }
+        dropdownEl.classList.add("open");
+      };
+
       searchEl.addEventListener("input", () => {
-        const prevVal = selectEl.value;
-        selectEl.innerHTML = renderOptions(searchEl.value, prevVal);
-        if (selectEl.value !== prevVal) {
-          updateHint(true);
+        renderDropdownList(searchEl.value);
+      });
+
+      searchEl.addEventListener("focus", () => {
+        if (searchEl.value.trim() !== "") {
+          renderDropdownList(searchEl.value);
         }
       });
 
-      selectEl.addEventListener("change", () => updateHint(true));
+      searchEl.addEventListener("blur", () => {
+        setTimeout(closeDropdown, 120);
+      });
+
+      searchEl.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeDropdown();
+        } else if (e.key === "Enter" && dropdownEl.classList.contains("open")) {
+          const firstItem = dropdownEl.querySelector(".drug-option-item");
+          if (firstItem) {
+            e.preventDefault();
+            selectDrugItem(firstItem.getAttribute("data-drug"));
+          }
+        }
+      });
+
+      selectEl.addEventListener("change", () => {
+        updateHint(true);
+        searchEl.value = "";
+        closeDropdown();
+      });
+
       updateHint(false);
 
       row.querySelector(".btn-remove").addEventListener("click", () => {
@@ -977,6 +1061,7 @@
           searchEl.value = "";
           selectEl.innerHTML = renderOptions("", "");
           doseEl.value = "";
+          closeDropdown();
           updateHint(false);
         }
       });
@@ -1152,13 +1237,18 @@
         lifestyleCatalog = data.lifestyle || [];
 
         renderCatalogControls();
-        document.getElementById("catalogBadge").textContent =
-          `Hibrit CDSS: ${drugCatalog.length} İlaç • ${dxCatalog.length} Tanı • Tuned Decision Tree`;
+        document.getElementById("catalogBadge").textContent = "Klinik Karar Destek Sistemi";
       } catch (err) {
         document.getElementById("emptyState").textContent =
           "Klinik katalog yüklenemedi. FastAPI sunucusunun çalıştığından emin olun.";
         return;
       }
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".drug-picker")) {
+          document.querySelectorAll(".drug-dropdown.open").forEach(dd => dd.classList.remove("open"));
+        }
+      });
 
       resetForm();
     }
@@ -1246,11 +1336,10 @@
         document.getElementById("riskSummary").textContent = data.summary;
 
         const mlLabel = data.ml_pred_tr ? `${data.ml_pred_tr} (${data.ml_pred_en})` : data.ml_pred_en;
-        document.getElementById("layerInfo").innerHTML = `<strong>Katman 1 (Klinik Kural Motoru):</strong> ${data.hard_stop ? "Kritik Yasak / Engel Tetiklendi" : "Doğrudan yasak yok"} &nbsp;|&nbsp; <strong>Katman 2 (ML Tahmini):</strong> ${mlLabel}`;
+        document.getElementById("layerInfo").innerHTML = `${data.hard_stop ? "Güvenlik Uyarısı: Kritik durum tespit edildi" : "Güvenlik Kontrolü: Acil yasak saptanmadı"} &nbsp;|&nbsp; <strong>Model Tahmini:</strong> ${mlLabel}`;
 
         if (data.ai_explanation && data.ai_explanation.text) {
           document.getElementById("aiBox").style.display = "block";
-          document.getElementById("aiSource").textContent = data.ai_explanation.source || "";
           document.getElementById("aiText").textContent = data.ai_explanation.text;
         } else {
           document.getElementById("aiBox").style.display = "none";
@@ -1258,10 +1347,10 @@
 
         const m = data.metrics;
         document.getElementById("metricsGrid").innerHTML = `
-          <div class="metric-card"><span>Yaş / Yaşam Dönemi</span><strong>${m.age_years} Yıl (${m.age_group_tr || m.age_group})</strong><small>Vücut Yüzey Alanı: ${m.bsa_m2} m²</small></div>
-          <div class="metric-card"><span>Böbrek Süzme Hızı (eGFR)</span><strong>${m.egfr} mL/dk</strong><small>${m.egfr_stage || m.egfr_method}</small></div>
-          <div class="metric-card"><span>Kalp Ritmi (QTc) / Zihin Yükü (ACB)</span><strong>${m.tisdale_qt_score} puan / ${m.acb_total_score} puan</strong><small>En Yüksek Doz Oranı: ${m.max_dose_ratio}x (1x üstü aşım)</small></div>
-          <div class="metric-card"><span>İlaç Çakışma Özeti</span><strong>${m.ddi_major_count} Ciddi • ${m.ddi_moderate_count} Orta</strong><small>Analiz edilen: ${drugs.length} ilaç</small></div>
+          <div class="metric-card"><span>Yaş Dönemi</span><strong>${m.age_years} Yıl (${m.age_group_tr || m.age_group})</strong></div>
+          <div class="metric-card"><span>Böbrek Durumu (eGFR)</span><strong>${m.egfr} mL/dk</strong><small>${m.egfr_stage || ""}</small></div>
+          <div class="metric-card"><span>En Yüksek Doz Oranı</span><strong>${m.max_dose_ratio}x</strong><small>${m.max_dose_ratio > 1 ? "Günlük üst sınır aşıldı" : "Güvenli doz aralığında"}</small></div>
+          <div class="metric-card"><span>İlaç Çakışması</span><strong>${m.ddi_major_count} Ciddi • ${m.ddi_moderate_count} Orta</strong><small>${drugs.length} ilaç incelendi</small></div>
         `;
 
         const alertsDiv = document.getElementById("alertsList");
@@ -1283,8 +1372,8 @@
             <div class="prob-bar-bg"><div class="prob-bar-fill" style="width: ${v}%; background: ${colors[k]};"></div></div>
           </div>
         `).join("");
-        const noteHtml = data.ml_note
-          ? `<div class="field-note" style="margin-top:8px; color:#94a3b8;">${escapeHtml(data.ml_note)}</div>`
+        const noteHtml = data.safety_upgraded
+          ? `<div class="field-note" style="margin-top:8px; color:#94a3b8;">Güvenlik ve doz kuralları nedeniyle nihai risk seviyesi yükseltildi.</div>`
           : "";
         document.getElementById("probsContainer").innerHTML = barsHtml + noteHtml;
       } catch (err) {
