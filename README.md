@@ -62,7 +62,7 @@ Sistem, klinik güvenliği maksimize etmek ve uyarı yorgunluğunu azaltmak amac
 
 | Model | Train Macro F1 | 5-Fold CV Macro F1 | Test Accuracy | Test Macro F1 | High-Risk Recall |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Karar Ağacı (Tuned — GridSearchCV)** | **0.8612** | **0.8058** | **0.8413** | **0.8075** | **0.8389** |
+| **Karar Ağacı (Tuned — GridSearchCV)** | **0.9001** | **0.7978** | **0.8413** | **0.8075** | **0.8389** |
 | Karar Ağacı (Varsayılan) | 1.0000 | 0.7848 | 0.8218 | 0.7848 | 0.8138 |
 | KNN (K-Nearest Neighbors) | 0.7834 | 0.7109 | 0.7723 | 0.7122 | 0.6987 |
 | Naive Bayes (GaussianNB) | 0.6348 | 0.6327 | 0.7082 | 0.6261 | 0.4582 |
