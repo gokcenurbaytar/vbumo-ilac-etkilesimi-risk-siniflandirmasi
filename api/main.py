@@ -15,7 +15,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 app = FastAPI(
     title="İlaç Etkileşimi Risk Sınıflandırma CDSS API",
     description="İki katmanlı hibrit klinik karar destek sistemi (Farmakoloji Bilgi Motoru + Makine Öğrenmesi + AI Klinik Yorumlayıcı)",
-    version="2.3.0",
+    version="2.4.0",
 )
 
 artifact = joblib.load(BASE_DIR / "models" / "clinical_risk_artifact.pkl")
@@ -34,10 +34,11 @@ ddi_lookup = {
 }
 
 RISK_TR = {"Low": "Düşük", "Moderate": "Orta", "High": "Yüksek"}
+RISK_RANK = {"Low": 0, "Moderate": 1, "High": 2}
 RISK_SUMMARY = {
     "Low": "Düşük klinik etkileşim riski. Mevcut hasta profili ve ilaç kombinasyonu için standart takip yeterlidir.",
     "Moderate": "Orta düzey klinik etkileşim riski. Doz ayarı, alternatif etken madde veya yakın klinik/laboratuvar takibi önerilir.",
-    "High": "Yüksek klinik etkileşim riski! Ciddi yan etki veya kontrendikasyon olasılığı nedeniyle hekim/eczacı müdahalesi gereklidir.",
+    "High": "Yüksek klinik etkileşim riski! Ciddi yan etki, aşırı doz veya kontrendikasyon olasılığı nedeniyle hekim/eczacı müdahalesi gereklidir.",
 }
 
 AGE_GROUP_TR = {
@@ -356,6 +357,23 @@ LIFESTYLE_KEYWORDS = {
     "eski peynir": "tyramine_rich",
 }
 
+ALLERGY_KEYWORDS = {
+    "penisilin": "penicillin",
+    "penicillin": "penicillin",
+    "aspirin": "nsaid",
+    "nsaii": "nsaid",
+    "ağrı kesici": "nsaid",
+    "sülfonamid": "sulfonamide",
+    "sulfonamid": "sulfonamide",
+    "sefalosporin": "cephalosporin",
+    "makrolid": "macrolide",
+    "opioid": "opioid",
+    "florokinolon": "fluoroquinolone",
+    "statin": "statin",
+    "tetrasiklin": "tetracycline",
+    "ppi": "ppi",
+}
+
 
 class DrugEntry(BaseModel):
     drug: str
@@ -381,6 +399,15 @@ class ClinicalAssessmentRequest(BaseModel):
     st_johns_wort_use: bool = False
     lifestyle_factors: List[str] = []
     drugs: List[DrugEntry]
+
+
+def tr_lower(text: str) -> str:
+    return text.replace("İ", "i").replace("I", "ı").lower().replace("\u0307", "").strip()
+
+
+def ascii_drug_key(text: str) -> str:
+    t = text.replace("İ", "i").replace("I", "i").replace("ı", "i").lower().replace("\u0307", "").strip()
+    return t.replace(" ", "_")
 
 
 def convert_age_to_days(value: float, unit: str) -> int:
@@ -455,7 +482,7 @@ def normalize_diagnoses(raw_list: List[str]):
         val = item.strip()
         if not val:
             continue
-        low = val.lower()
+        low = tr_lower(val)
         if val in DX_TR:
             dx_set.add(val)
             continue
@@ -468,6 +495,27 @@ def normalize_diagnoses(raw_list: List[str]):
             dx_set.add(val)
             custom_dx.append(val)
     return dx_set, custom_dx
+
+
+def normalize_allergies(raw_list: List[str]):
+    allergy_set = set()
+    for item in raw_list:
+        val = item.strip()
+        if not val:
+            continue
+        key = ascii_drug_key(val)
+        low = tr_lower(val)
+        if key in ALLERGY_TR or key in drug_dict:
+            allergy_set.add(key)
+            continue
+        matched = False
+        for kw, mapped_id in ALLERGY_KEYWORDS.items():
+            if kw in low:
+                allergy_set.add(mapped_id)
+                matched = True
+        if not matched:
+            allergy_set.add(key)
+    return allergy_set
 
 
 def normalize_lifestyle(req: ClinicalAssessmentRequest, age_years: float):
@@ -484,7 +532,7 @@ def normalize_lifestyle(req: ClinicalAssessmentRequest, age_years: float):
         val = item.strip()
         if not val:
             continue
-        low = val.lower()
+        low = tr_lower(val)
         if val in LIFESTYLE_TR:
             factors.add(val)
             continue
@@ -507,6 +555,7 @@ def build_plain_ai_narrative(
     final_risk: str,
     ml_pred: str,
     hard_stop: bool,
+    safety_upgraded: bool,
     age_years: float,
     age_group: str,
     egfr: float,
@@ -540,7 +589,7 @@ def build_plain_ai_narrative(
                 f"Hastalıklar: {', '.join(dx_labels) if dx_labels else 'Yok'}. "
                 f"Alışkanlık/Besin: {', '.join(ls_labels) if ls_labels else 'Yok'}. "
                 f"İlaçlar: {', '.join(drug_labels)}. "
-                f"Sistem Sonucu: {RISK_TR[final_risk]} Risk (ML Tahmini: {RISK_TR[ml_pred]}, Sert Engel: {'Var' if hard_stop else 'Yok'}). "
+                f"Sistem Sonucu: {RISK_TR[final_risk]} Risk (ML Tahmini: {RISK_TR[ml_pred]}, Güvenlik Engeli: {'Var' if hard_stop else 'Yok'}). "
                 f"Tespit Edilen Uyarılar: {', '.join(a['title'] for a in alerts[:6]) if alerts else 'Yok'}. "
                 "Sonucun neden bu seviyede çıktığını, özellikle varsa serbest girilen hastalık/alışkanlıkların "
                 "bu ilaçlarla olası etkisini ve hekim/eczacının neye dikkat etmesi gerektiğini sade dille özetle."
@@ -558,28 +607,33 @@ def build_plain_ai_narrative(
     if final_risk == "High":
         if hard_stop:
             parts.append(
-                f"Sistem bu hasta için YÜKSEK RİSK ve doğrudan güvenlik engeli belirledi. "
-                f"Bunun temel nedeni, girilen ilaçların ({', '.join(selected_drugs)}) hastanın yaşı, organ durumu veya tanılarıyla ciddi biçimde çakışmasıdır."
+                f"Klinik güvenlik kalkanı (Katman 1) bu reçete için YÜKSEK RİSK ve doğrudan güvenlik engeli belirledi"
+                + (f" (makine öğrenmesi tahmini {RISK_TR[ml_pred]} olsa da kritik klinik bulgu nedeniyle risk yükseltildi)." if safety_upgraded else ".")
             )
         else:
             parts.append(
                 f"Makine öğrenmesi modeli, girilen {len(selected_drugs)} ilacın ve hasta profilinin oluşturduğu toplam klinik yükü değerlendirerek YÜKSEK RİSK sonucunu üretti."
             )
     elif final_risk == "Moderate":
-        parts.append(
-            f"Sistem bu reçete için ORTA RİSK öngördü. İlaçların bir arada kullanımı acil bir yasak oluşturmasa da yan etki veya etkinlik kaybı açısından dikkat gerektiriyor."
-        )
+        if safety_upgraded:
+            parts.append(
+                f"Klinik kural motoru orta düzey bir dikkat/takip uyarısı saptadığı için genel risk seviyesi ORTA RİSK olarak belirlendi."
+            )
+        else:
+            parts.append(
+                f"Sistem bu reçete için ORTA RİSK öngördü. İlaçların bir arada kullanımı acil bir yasak oluşturmasa da yan etki veya etkinlik kaybı açısından dikkat gerektiriyor."
+            )
     else:
         parts.append(
-            f"Bu hasta profili ve seçilen ilaçlar ({', '.join(selected_drugs)}) için önemli bir çakışma saptanmadı; makine öğrenmesi modeli DÜŞÜK RİSK sonucunu verdi."
+            f"Bu hasta profili ve seçilen ilaçlar ({', '.join(selected_drugs)}) için önemli bir çakışma veya doz aşımı saptanmadı; sistem DÜŞÜK RİSK sonucunu verdi."
         )
 
     if critical_alerts:
         top_titles = "; ".join(a["title"] for a in critical_alerts[:2])
-        parts.append(f"Öne çıkan kritik bulgular: {top_titles}.")
+        parts.append(f"Kritik bulgular: {top_titles}.")
     elif warning_alerts:
         top_titles = "; ".join(a["title"] for a in warning_alerts[:2])
-        parts.append(f"Dikkat edilmesi gereken noktalar: {top_titles}.")
+        parts.append(f"Dikkat edilmesi gereken bulgular: {top_titles}.")
 
     if egfr < 60:
         parts.append(
@@ -589,13 +643,13 @@ def build_plain_ai_narrative(
     if custom_dx or custom_lifestyle:
         custom_items = ", ".join(custom_dx + custom_lifestyle)
         parts.append(
-            f"Ek olarak girilen '{custom_items}' bilgisi toplam hastalık/yaşam tarzı yüküne dahil edilerek makine öğrenmesi skoruna yansıtıldı; bu özel durum için hekim kontrolü önerilir."
+            f"Ek olarak girilen '{custom_items}' bilgisi hasta profiline işlendi; katalog dışı özel durumlar için hekim değerlendirmesi önerilir."
         )
 
     if final_risk == "High":
-        parts.append("Öneri: Bu kombinasyona başlanmadan önce hekim veya eczacı alternatif ilaç ya da doz değişikliği planlamalıdır.")
+        parts.append("Öneri: Bu tedaviye başlanmadan önce hekim veya eczacı alternatif ilaç ya da doz değişikliği yapmalıdır.")
     elif final_risk == "Moderate":
-        parts.append("Öneri: Gerekirse doz azaltımı yapılmalı ve hasta olası yan etkiler yönünden yakından izlenmelidir.")
+        parts.append("Öneri: Gerekirse doz ayarı yapılmalı ve hasta olası yan etkiler yönünden yakından izlenmelidir.")
     else:
         parts.append("Öneri: Standart tedavi ve rutin takip uygundur.")
 
@@ -640,7 +694,7 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
     selected_drugs = []
     doses = []
     for item in req.drugs:
-        d_name = item.drug.strip().lower().replace(" ", "_")
+        d_name = ascii_drug_key(item.drug)
         if d_name not in drug_dict:
             raise HTTPException(status_code=400, detail=f"Bilinmeyen etken madde: {item.drug}")
         selected_drugs.append(d_name)
@@ -665,7 +719,7 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
     if req.hepatic_status in {"Child_Pugh_B", "Child_Pugh_C"}:
         dx_set.add("cirrhosis")
 
-    allergy_set = {a.strip().lower().replace(" ", "_") for a in req.allergies if a.strip()}
+    allergy_set = normalize_allergies(req.allergies)
     lifestyle_set, custom_lifestyle = normalize_lifestyle(req, age_years)
 
     alcohol_active = "alcohol" in lifestyle_set
@@ -688,14 +742,23 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
     nti_affected = 0
     hard_stop = 0
 
+    # Aynı etken maddelerin toplam günlük dozunu hesapla (ör. 1200 + 1200 = 2400 mg)
+    cumulative_doses = {}
+    for d, dose in zip(selected_drugs, doses):
+        cumulative_doses[d] = cumulative_doses.get(d, 0.0) + dose
+
+    seen_same_drug = set()
     for d1, d2 in combinations(selected_drugs, 2):
         if d1 == d2:
             duplication += 1
-            alerts.append({
-                "level": "critical",
-                "title": f"Aynı İlaç Tekrarı: {d1.upper()}",
-                "detail": "Aynı etken madde reçetede birden fazla kez yer alıyor; doz aşımı riski oluşur.",
-            })
+            hard_stop = 1
+            if d1 not in seen_same_drug:
+                seen_same_drug.add(d1)
+                alerts.append({
+                    "level": "critical",
+                    "title": f"Aynı İlaç Tekrarı: {d1.upper()}",
+                    "detail": f"Aynı etken madde reçetede birden fazla kez yer alıyor (Toplam: {round(cumulative_doses[d1], 2)} mg/gün); kümülatif doz aşımı riski vardır.",
+                })
             continue
 
         key = tuple(sorted((d1, d2)))
@@ -703,10 +766,9 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
             sev, mech = ddi_lookup[key]
             if sev == "Major":
                 ddi_major += 1
+                hard_stop = 1
                 if drug_dict[d1]["nti"] or drug_dict[d2]["nti"]:
                     nti_affected = 1
-                if "kontrendike" in mech.lower():
-                    hard_stop = 1
                 alerts.append({
                     "level": "critical",
                     "title": f"Ciddi İlaç Çakışması: {d1.upper()} + {d2.upper()}",
@@ -743,21 +805,21 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
             if info1["nti"] or info2["nti"]:
                 nti_affected = 1
 
-    classes = {drug_dict[d]["drug_class"] for d in selected_drugs}
-    has_rasi = bool(classes & {"acei", "arb"})
+    unique_drugs = list(dict.fromkeys(selected_drugs))
+    classes = {drug_dict[d]["drug_class"] for d in unique_drugs}
+    has_rasi = bool(classes & {"acei", "arb", "arni"})
     has_diuretic = bool(classes & {"loop_diuretic", "thiazide_diuretic", "k_sparing_diuretic"})
-    has_nsaid = bool(classes & {"nsaid"})
+    has_nsaid = bool(classes & {"nsaid", "cox2_inhibitor"})
     triple_whammy = int(has_rasi and has_diuretic and has_nsaid)
     if triple_whammy:
-        if egfr < 60:
-            hard_stop = 1
+        hard_stop = 1
         alerts.append({
             "level": "critical",
             "title": "Böbreğe Üçlü Darbe (Triple Whammy)",
             "detail": "Tansiyon ilacı (ACEi/ARB) + idrar söktürücü + ağrı kesici (NSAİİ) üçlüsü bir arada böbrek kan akışını bozarak ani böbrek hasarına yol açabilir.",
         })
 
-    acb_score = sum(int(drug_dict[d]["acb"]) for d in selected_drugs)
+    acb_score = sum(int(drug_dict[d]["acb"]) for d in unique_drugs)
     if acb_score >= 3:
         alerts.append({
             "level": "warning",
@@ -765,18 +827,20 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
             "detail": "Bu ilaçların toplam etkisi özellikle ileri yaşta sersemlik, unutkanlık, kafa karışıklığı ve düşme riskini artırır.",
         })
 
-    qt_drugs = sum(1 for d in selected_drugs if int(drug_dict[d]["qt_risk"]) >= 1)
-    serotonergic_cnt = sum(int(drug_dict[d]["serotonergic"]) for d in selected_drugs) + int(sjw_active)
-    cns_dep_cnt = sum(int(drug_dict[d]["cns_dep"]) for d in selected_drugs) + int(alcohol_active)
-    bleeding_cnt = sum(int(drug_dict[d]["bleeding"]) for d in selected_drugs)
+    qt_drugs = sum(1 for d in unique_drugs if int(drug_dict[d]["qt_risk"]) >= 1)
+    serotonergic_cnt = sum(int(drug_dict[d]["serotonergic"]) for d in unique_drugs) + int(sjw_active)
+    cns_dep_cnt = sum(int(drug_dict[d]["cns_dep"]) for d in unique_drugs) + int(alcohol_active)
+    bleeding_cnt = sum(int(drug_dict[d]["bleeding"]) for d in unique_drugs)
 
     if serotonergic_cnt >= 2:
+        hard_stop = 1
         alerts.append({
             "level": "critical",
             "title": f"Serotonin Fazlalığı Riski ({serotonergic_cnt} Ajan)",
-            "detail": "Birden fazla serotonin artıran ilaç/bitkisel ürün bir arada; titreme, huzursuzluk, ateş ve çarpıntı açısından dikkat gerekir.",
+            "detail": "Birden fazla serotonin artıran ilaç/bitkisel ürün bir arada; titreme, huzursuzluk, ateş ve çarpıntı açısından ciddi risk taşır.",
         })
     if cns_dep_cnt >= 2:
+        hard_stop = 1
         alerts.append({
             "level": "critical",
             "title": f"Ağır Uyku Hali ve Solunum Baskılanması ({cns_dep_cnt} Ajan)",
@@ -801,11 +865,68 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
     elif qt_drugs >= 2:
         tisdale += 6
 
-    if tisdale >= 11:
+    # Kritik Laboratuvar ve EKG Güvenlik Kontrolleri
+    if qtc >= 500:
+        hard_stop = 1
         alerts.append({
             "level": "critical",
-            "title": f"Yüksek Kalp Ritmi Bozukluğu Riski (Tisdale QTc: {tisdale})",
-            "detail": "Kalp elektrik iletimini uzatan ilaç yükü yüksek; EKG ve potasyum/magnezyum kan takibi gerekir.",
+            "title": f"Tehlikeli EKG QTc Uzaması ({int(qtc)} ms)",
+            "detail": "Bazal QTc ≥ 500 ms kalp ritim bozukluğu (Torsades de Pointes) açısından acil risktir; QT uzatan ilaçlar kesinlikle verilmemelidir.",
+        })
+    elif tisdale >= 11 or (qt_drugs >= 2 and qtc >= 450):
+        hard_stop = 1
+        alerts.append({
+            "level": "critical",
+            "title": f"Yüksek Kalp Ritmi Bozukluğu Riski (Tisdale QTc: {tisdale} puan)",
+            "detail": "Çoklu QT uzatan ilaç yükü ve uzun EKG QTc değeri nedeniyle ciddi kalp ritim bozukluğu riski vardır; acil EKG ve elektrolit takibi gerekir.",
+        })
+    elif qt_drugs >= 2:
+        alerts.append({
+            "level": "warning",
+            "title": f"Çoklu QT Uzatan İlaç Kullanımı ({qt_drugs} İlaç)",
+            "detail": "Kalp elektrik iletimini etkileyen birden fazla ilaç birlikte kullanılıyor; çarpıntı ve EKG takibi önerilir.",
+        })
+
+    if inr >= 4.5 or (inr >= 3.5 and bleeding_cnt >= 1):
+        hard_stop = 1
+        alerts.append({
+            "level": "critical",
+            "title": f"Kritik Yüksek INR / Kanama Acili (INR: {inr})",
+            "detail": "Pıhtılaşma süresi (INR) tehlikeli düzeyde yüksek; kan sulandırıcı veya kanama riskli ilaçlarla iç kanama riski çok yüksektir.",
+        })
+    elif inr >= 3.0 and bleeding_cnt >= 1:
+        alerts.append({
+            "level": "warning",
+            "title": f"Yüksek INR ile Kanama Riski (INR: {inr})",
+            "detail": "INR değeri yükselmiş durumda; kan sulandırıcı/ağrı kesici dozu yeniden değerlendirilmelidir.",
+        })
+
+    has_k_raising = bool(classes & {"acei", "arb", "arni", "k_sparing_diuretic", "nsaid", "sulfonamide_abx"})
+    if potassium >= 5.5:
+        hard_stop = 1
+        alerts.append({
+            "level": "critical",
+            "title": f"Kritik Yüksek Potasyum / Hiperkalemi (K⁺: {potassium} mEq/L)",
+            "detail": "Kan potasyumu tehlikeli düzeyde yüksek; kalp durması riski nedeniyle potasyum artıran ilaçlar (ACEi/ARB/Spironolakton/NSAİİ) derhal gözden geçirilmelidir.",
+        })
+    elif potassium > 5.0 and has_k_raising:
+        alerts.append({
+            "level": "warning",
+            "title": f"Yüksek Potasyum Eğilimi (K⁺: {potassium} mEq/L)",
+            "detail": "Potasyum yükselme sınırında ve potasyum tutan ilaç kullanılıyor; yakın kan testi takibi gerekir.",
+        })
+    elif potassium <= 3.0:
+        hard_stop = 1
+        alerts.append({
+            "level": "critical",
+            "title": f"Kritik Düşük Potasyum / Hipokalemi (K⁺: {potassium} mEq/L)",
+            "detail": "Düşük potasyum özellikle digoksin ve QT uzatan ilaçlarla ölümcül kalp ritim bozukluğu riskini artırır.",
+        })
+    elif potassium <= 3.5 and ("digoxin" in unique_drugs or qt_drugs >= 1):
+        alerts.append({
+            "level": "warning",
+            "title": f"Düşük Potasyum ile Kalp İlacı Riski (K⁺: {potassium} mEq/L)",
+            "detail": "Düşük potasyum digoksin zehirlenmesi ve EKG ritim bozukluğu riskini yükseltir.",
         })
 
     ddsi_conflict = 0
@@ -818,7 +939,8 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
     food_herbal_conflict = 0
     max_dose_ratio = 0.0
 
-    for d, dose in zip(selected_drugs, doses):
+    for d in unique_drugs:
+        dose = cumulative_doses[d]
         info = drug_dict[d]
         d_class = info["drug_class"]
 
@@ -829,11 +951,18 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
         ratio = dose / max(ref_max, 0.001)
         max_dose_ratio = max(max_dose_ratio, ratio)
 
-        if ratio > 1.0:
+        if ratio > 1.25:
+            hard_stop = 1
             alerts.append({
-                "level": "critical" if ratio > 1.25 else "warning",
+                "level": "critical",
+                "title": f"Tehlikeli Doz Aşımı: {d.upper()}",
+                "detail": f"Toplam günlük doz ({round(dose, 2)} mg), bu hasta için önerilen en yüksek güvenli dozu ({round(ref_max, 2)} mg) %{round((ratio - 1)*100, 1)} aşıyor; zehirlenme riski vardır.",
+            })
+        elif ratio > 1.0:
+            alerts.append({
+                "level": "warning",
                 "title": f"Günlük Maksimum Doz Aşımı: {d.upper()}",
-                "detail": f"Girilen doz ({dose} mg), bu hasta için önerilen en yüksek günlük dozu ({round(ref_max, 2)} mg) %{round((ratio - 1)*100, 1)} aşıyor.",
+                "detail": f"Toplam günlük doz ({round(dose, 2)} mg), önerilen üst sınırı ({round(ref_max, 2)} mg) %{round((ratio - 1)*100, 1)} aşıyor; doz azaltımı önerilir.",
             })
 
         # 1) Temel hastalık kontrolü
@@ -842,11 +971,19 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
         if matched_dx:
             ddsi_conflict += len(matched_dx)
             tr_dx_names = ", ".join(DX_TR.get(x, x) for x in sorted(matched_dx))
-            alerts.append({
-                "level": "warning",
-                "title": f"İlaç-Hastalık Uyuşmazlığı: {d.upper()}",
-                "detail": f"Hastanın mevcut tanıları ({tr_dx_names}) nedeniyle bu ilacın kullanımı risklidir veya yakın takip ister.",
-            })
+            if d == "paracetamol" and req.hepatic_status == "Child_Pugh_C" and dose >= 2500:
+                hard_stop = 1
+                alerts.append({
+                    "level": "critical",
+                    "title": "KRİTİK — Ağır Karaciğer Yetmezliğinde Yüksek Doz Parasetamol",
+                    "detail": f"Child-Pugh C karaciğer yetmezliğinde günlük {round(dose, 1)} mg parasetamol ağır karaciğer hasarına (hepatotoksisite) yol açabilir.",
+                })
+            else:
+                alerts.append({
+                    "level": "warning",
+                    "title": f"İlaç-Hastalık Uyuşmazlığı: {d.upper()}",
+                    "detail": f"Hastanın mevcut tanıları ({tr_dx_names}) nedeniyle bu ilacın kullanımı risklidir veya yakın takip ister.",
+                })
 
         # 2) Genişletilmiş kronik hastalıklar kontrolü
         for dx_id, rule in EXTRA_DX_RULES.items():
@@ -887,24 +1024,24 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
                 "detail": f"Hastanın kayıtlı '{matched_allergy_reason}' alerjisi nedeniyle ciddi alerjik reaksiyon riski vardır.",
             })
 
+        # 4) Çocuk yaş sınırı — tüm pediatrik kontrendike ilaçlar güvenlik engeli üretir
         if age_years < float(info["min_age_years"]):
             pediatric_contra = 1
-            if d in {"tramadol", "codeine", "aspirin", "valproic_acid", "ceftriaxone"}:
-                hard_stop = 1
+            hard_stop = 1
             alerts.append({
                 "level": "critical",
                 "title": f"Çocuk Yaş Sınırı Uyarısı: {d.upper()}",
-                "detail": f"Bu ilaç {info['min_age_years']} yaşından küçük hastalarda kullanılmamalıdır.",
+                "detail": f"Bu ilaç {info['min_age_years']} yaşından küçük hastalarda güvenli değildir ve kullanılmamalıdır.",
             })
 
+        # 5) Gebelik / Emzirme — tüm gebelik kontrendike ilaçlar güvenlik engeli üretir
         if preg_status != "Yok" and int(info["preg_contra"]) == 1:
             pregnancy_contra = 1
-            if d in {"warfarin", "lisinopril", "losartan", "valproic_acid", "simvastatin", "atorvastatin", "ramipril", "enalapril", "valsartan", "methotrexate"}:
-                hard_stop = 1
+            hard_stop = 1
             alerts.append({
                 "level": "critical",
                 "title": f"{preg_status} Dönemi Riski: {d.upper()}",
-                "detail": f"{preg_status} döneminde bebeğe zarar verme riski nedeniyle bu ilaçtan kaçınılmalıdır.",
+                "detail": f"{preg_status} döneminde bebeğe zarar verme riski nedeniyle bu ilaçtan kesinlikle kaçınılmalıdır.",
             })
 
         if age_years >= 65 and int(info["beers_risk"]) == 1:
@@ -934,7 +1071,7 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
                 "detail": f"{req.hepatic_status} düzeyinde karaciğer bu ilacı yeterince temizleyemez; yan etki riski artar.",
             })
 
-        # 4) Besin, Bitkisel & Yaşam Tarzı Etkileşimleri
+        # 6) Besin, Bitkisel & Yaşam Tarzı Etkileşimleri
         cyp_subs = str(info["cyp_sub"])
         if grapefruit_active and "3A4" in cyp_subs:
             food_herbal_conflict += 1
@@ -1018,7 +1155,7 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
                 "detail": "Bu ilaçla birlikte eski peynir veya fermente et tüketimi ani ve tehlikeli tansiyon fırlamasına yol açabilir.",
             })
 
-    if ("meropenem" in selected_drugs and "valproic_acid" in selected_drugs) or ("simvastatin" in selected_drugs and "clarithromycin" in selected_drugs):
+    if ("meropenem" in unique_drugs and "valproic_acid" in unique_drugs) or ("simvastatin" in unique_drugs and "clarithromycin" in unique_drugs):
         hard_stop = 1
 
     if age_years >= 80 and req.serum_creatinine <= 0.8 and req.weight_kg < 55:
@@ -1027,6 +1164,14 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
             "title": "İleri Yaş Kas Kaybı (Sarkopeni) Notu",
             "detail": "80 yaş üstü ve zayıf hastalarda kreatinin normal görünse bile böbrek süzme hızı gerçekte daha düşük olabilir.",
         })
+
+    level_order = {"critical": 0, "warning": 1, "info": 2}
+    alerts.sort(key=lambda x: level_order.get(x["level"], 3))
+
+    has_critical_alert = any(a["level"] == "critical" for a in alerts)
+    has_warning_alert = any(a["level"] == "warning" for a in alerts)
+    if has_critical_alert:
+        hard_stop = 1
 
     row_features = {
         "age_days": age_days,
@@ -1086,18 +1231,26 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
     classes_order = list(pipeline.classes_)
     prob_map = {cls: round(float(p) * 100, 2) for cls, p in zip(classes_order, ml_probs)}
 
-    is_critical_combo = (hard_stop == 1) or (triple_whammy == 1 and egfr < 60)
-    final_risk = "High" if is_critical_combo else ml_pred
+    # Katman 1 Güvenlik Kalkanı (Sistematik Tutarlılık)
+    if hard_stop == 1 or has_critical_alert:
+        final_risk = "High"
+    elif has_warning_alert and RISK_RANK[ml_pred] < RISK_RANK["Moderate"]:
+        final_risk = "Moderate"
+    else:
+        final_risk = ml_pred
+
+    safety_upgraded = RISK_RANK[final_risk] > RISK_RANK[ml_pred]
 
     ai_explanation = build_plain_ai_narrative(
         final_risk=final_risk,
         ml_pred=ml_pred,
         hard_stop=bool(hard_stop),
+        safety_upgraded=safety_upgraded,
         age_years=age_years,
         age_group=age_group,
         egfr=egfr,
         egfr_stage=egfr_stage,
-        selected_drugs=selected_drugs,
+        selected_drugs=unique_drugs,
         dx_set=dx_set,
         custom_dx=custom_dx,
         lifestyle_set=lifestyle_set,
