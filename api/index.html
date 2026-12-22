@@ -263,13 +263,12 @@
       .btn-remove { margin-top: 0 !important; width: 100% !important; }
     }
     .drug-search {
-      margin-bottom: 7px;
-      padding: 8px 10px;
-      font-size: 12.5px;
-      border-color: #263349;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      border-color: #334155;
       background: #0d1424;
     }
-    .drug-hint { font-size: 11.5px; color: #94a3b8; margin-top: 6px; }
+    .drug-hint { font-size: 11.5px; color: #94a3b8; margin-top: 6px; min-height: 15px; }
 
     .btn-add {
       background: rgba(56, 189, 248, 0.14);
@@ -659,10 +658,88 @@
     let extraAllergies = [];
     let extraLifestyle = [];
 
+    const DRUG_TR_ALIASES = {
+      "parasetamol": "paracetamol",
+      "flukonazol": "fluconazole",
+      "diklofenak": "diclofenac",
+      "amoksisilin": "amoxicillin",
+      "siprofloksasin": "ciprofloxacin",
+      "klaritromisin": "clarithromycin",
+      "azitromisin": "azithromycin",
+      "varfarin": "warfarin",
+      "insülin": "insulin",
+      "insulin": "insulin",
+      "teofilin": "theophylline",
+      "morfin": "morphine",
+      "kodein": "codeine",
+      "duloksetin": "duloxetine",
+      "seleksib": "celecoxib",
+      "selekoksib": "celecoxib",
+      "indometazin": "indomethacin",
+      "digoksin": "digoxin",
+      "metotreksat": "methotrexate",
+      "valproik": "valproic_acid",
+      "karbamazepin": "carbamazepine",
+      "fenitoin": "phenytoin",
+      "klozapin": "clozapine",
+      "simvastatin": "simvastatin",
+      "atorvastatin": "atorvastatin"
+    };
+
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, s => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[s]));
+    }
+
+    function normalizeForSearch(text) {
+      return String(text || "")
+        .toLowerCase()
+        .replace(/ı/g, "i")
+        .replace(/ğ/g, "g")
+        .replace(/ü/g, "u")
+        .replace(/ş/g, "s")
+        .replace(/ö/g, "o")
+        .replace(/ç/g, "c")
+        .trim();
+    }
+
+    function matchesDrug(d, rawQuery) {
+      const q = normalizeForSearch(rawQuery);
+      if (!q) return true;
+
+      const fields = [
+        normalizeForSearch(d.drug),
+        normalizeForSearch(d.drug_class),
+        normalizeForSearch(d.drug_class_tr),
+        normalizeForSearch(d.atc_class)
+      ];
+
+      // 1. Doğrudan kısmi eşleşme (İngilizce veya Türkçe katalog metni)
+      if (fields.some(f => f.includes(q))) return true;
+
+      // 2. Türkçe alias sözlüğünde tam veya kısmi eşleşme (örn. "fluk" -> "fluconazole")
+      for (const [aliasTr, targetEn] of Object.entries(DRUG_TR_ALIASES)) {
+        const aliasNorm = normalizeForSearch(aliasTr);
+        const targetNorm = normalizeForSearch(targetEn);
+        if (aliasNorm.includes(q) || q.includes(aliasNorm)) {
+          if (fields.some(f => f.includes(targetNorm))) return true;
+        }
+      }
+
+      // 3. Yalnızca k -> c varyantı (f -> ph yapmadan)
+      if (q.includes("k")) {
+        const qKC = q.replace(/k/g, "c");
+        if (fields.some(f => f.includes(qKC))) return true;
+      }
+
+      return false;
+    }
+
+    function formatDrugLabel(drugName) {
+      const info = drugMap[drugName];
+      if (!info) return drugName || "";
+      return `${info.drug} — ${info.drug_class_tr || info.drug_class} [${info.atc_class}]`;
     }
 
     function showFormError(msg) {
@@ -710,7 +787,6 @@
       const ageYears = getAgeYears();
       const weight = parseFloat(document.getElementById("weight_kg").value);
 
-      // 1) Gebelik / Emzirme kilidi (yalnızca 12-55 yaş arası kadınlarda aktif)
       const pregEl = document.getElementById("pregnancy_lactation");
       const pregNote = document.getElementById("pregNote");
 
@@ -731,11 +807,9 @@
         pregNote.textContent = sex === "F" ? "12–55 yaş arası kadınlarda aktiftir." : "";
       }
 
-      // 2) Pediatrik kilo/boy uyarı notu
       const isChild = ageYears !== null && ageYears < 12;
       document.getElementById("pedWarning").style.display = (isChild && !isNaN(weight) && weight > 45) ? "block" : "none";
 
-      // 3) 10 yaş altında sigara & alkol alışkanlığı kilidi
       const lockAdultHabits = ageYears !== null && ageYears < 10;
       document.querySelectorAll('#lifestyleChips .chip[data-adult-only="true"]').forEach(lbl => {
         const inp = lbl.querySelector("input");
@@ -922,37 +996,17 @@
       const row = document.createElement("div");
       row.className = "drug-row";
 
-      const renderOptions = (filterText = "", selectedVal = defaultDrug) => {
-        const q = filterText.trim().toLowerCase();
-        const filtered = drugCatalog.filter(d =>
-          !q ||
-          d.drug.toLowerCase().includes(q) ||
-          d.drug_class.toLowerCase().includes(q) ||
-          (d.drug_class_tr || "").toLowerCase().includes(q) ||
-          d.atc_class.toLowerCase().includes(q)
-        );
-
-        if (filtered.length === 0) {
-          return `<option value="" disabled selected>Eşleşen ilaç bulunamadı ("${escapeHtml(filterText)}")</option>`;
-        }
-
-        let html = `<option value="" ${!selectedVal ? "selected" : ""}>-- Etken madde seçiniz --</option>`;
-        html += filtered.map(d =>
-          `<option value="${d.drug}" ${d.drug === selectedVal ? "selected" : ""}>${d.drug} — ${d.drug_class_tr || d.drug_class} [${d.atc_class}]</option>`
-        ).join("");
-        return html;
-      };
-
       const initialDose = customDose !== null ? customDose : (defaultDrug ? getRecommendedDose(defaultDrug) : "");
+      const initialLabel = defaultDrug ? formatDrugLabel(defaultDrug) : "";
 
       row.innerHTML = `
         <div>
           <label>Etken Madde</label>
           <div class="drug-picker">
-            <input type="text" class="drug-search" placeholder="İlaç adı veya grubu ara..." autocomplete="off" />
+            <input type="text" class="drug-search" value="${escapeHtml(initialLabel)}" placeholder="İlaç adı veya grubu ara (örn: ibuprofen, flukonazol)..." autocomplete="off" />
+            <input type="hidden" class="drug-select" value="${escapeHtml(defaultDrug)}" />
             <div class="drug-dropdown"></div>
           </div>
-          <select class="drug-select" required>${renderOptions()}</select>
           <div class="drug-hint"></div>
         </div>
         <div>
@@ -963,13 +1017,13 @@
       `;
 
       const searchEl = row.querySelector(".drug-search");
+      const hiddenEl = row.querySelector(".drug-select");
       const dropdownEl = row.querySelector(".drug-dropdown");
-      const selectEl = row.querySelector(".drug-select");
       const doseEl = row.querySelector(".dose-input");
       const hintEl = row.querySelector(".drug-hint");
 
       const updateHint = (autoDose = false) => {
-        const info = drugMap[selectEl.value];
+        const info = drugMap[hiddenEl.value];
         if (!info) {
           hintEl.textContent = "";
           if (autoDose) doseEl.value = "";
@@ -977,7 +1031,7 @@
         }
         hintEl.textContent = `Üst sınır: ${info.adult_max_mg} mg`;
         if (autoDose) {
-          doseEl.value = getRecommendedDose(selectEl.value);
+          doseEl.value = getRecommendedDose(hiddenEl.value);
         }
       };
 
@@ -986,28 +1040,20 @@
       };
 
       const selectDrugItem = (drugName) => {
-        selectEl.innerHTML = renderOptions("", drugName);
-        selectEl.value = drugName;
+        hiddenEl.value = drugName;
+        searchEl.value = formatDrugLabel(drugName);
         updateHint(true);
-        searchEl.value = "";
         closeDropdown();
       };
 
       const renderDropdownList = (filterText) => {
-        const q = filterText.trim().toLowerCase();
-        const matches = drugCatalog.filter(d =>
-          !q ||
-          d.drug.toLowerCase().includes(q) ||
-          d.drug_class.toLowerCase().includes(q) ||
-          (d.drug_class_tr || "").toLowerCase().includes(q) ||
-          d.atc_class.toLowerCase().includes(q)
-        );
+        const matches = drugCatalog.filter(d => matchesDrug(d, filterText));
 
         if (matches.length === 0) {
           dropdownEl.innerHTML = `<div class="drug-empty-item">Eşleşen ilaç bulunamadı</div>`;
         } else {
           dropdownEl.innerHTML = matches.slice(0, 40).map(d =>
-            `<div class="drug-option-item" data-drug="${escapeHtml(d.drug)}">${escapeHtml(d.drug)} — ${escapeHtml(d.drug_class_tr || d.drug_class)} [${escapeHtml(d.atc_class)}]</div>`
+            `<div class="drug-option-item" data-drug="${escapeHtml(d.drug)}">${escapeHtml(formatDrugLabel(d.drug))}</div>`
           ).join("");
 
           dropdownEl.querySelectorAll(".drug-option-item").forEach(item => {
@@ -1021,17 +1067,27 @@
       };
 
       searchEl.addEventListener("input", () => {
+        hiddenEl.value = "";
+        updateHint(false);
         renderDropdownList(searchEl.value);
       });
 
       searchEl.addEventListener("focus", () => {
-        if (searchEl.value.trim() !== "") {
-          renderDropdownList(searchEl.value);
-        }
+        document.querySelectorAll(".drug-dropdown.open").forEach(dd => {
+          if (dd !== dropdownEl) dd.classList.remove("open");
+        });
+        const queryForOpen = hiddenEl.value ? "" : searchEl.value;
+        renderDropdownList(queryForOpen);
+        if (hiddenEl.value) searchEl.select();
       });
 
       searchEl.addEventListener("blur", () => {
-        setTimeout(closeDropdown, 120);
+        setTimeout(() => {
+          closeDropdown();
+          if (hiddenEl.value) {
+            searchEl.value = formatDrugLabel(hiddenEl.value);
+          }
+        }, 120);
       });
 
       searchEl.addEventListener("keydown", (e) => {
@@ -1046,12 +1102,6 @@
         }
       });
 
-      selectEl.addEventListener("change", () => {
-        updateHint(true);
-        searchEl.value = "";
-        closeDropdown();
-      });
-
       updateHint(false);
 
       row.querySelector(".btn-remove").addEventListener("click", () => {
@@ -1059,7 +1109,7 @@
           row.remove();
         } else {
           searchEl.value = "";
-          selectEl.innerHTML = renderOptions("", "");
+          hiddenEl.value = "";
           doseEl.value = "";
           closeDropdown();
           updateHint(false);
@@ -1266,7 +1316,6 @@
       e.preventDefault();
       showFormError("");
 
-      // Kullanıcı kutuya yazıp "+ Ekle"ye basmayı unuttuysa otomatik ekle
       if (document.getElementById("extraDxInput").value.trim()) addExtraDx();
       if (document.getElementById("extraAllergyInput").value.trim()) addExtraAllergy();
       if (document.getElementById("extraLifestyleInput").value.trim()) addExtraLifestyle();
@@ -1285,7 +1334,7 @@
       }));
 
       if (!drugs.length || drugs.some(d => !d.drug || isNaN(d.dose_mg) || d.dose_mg <= 0)) {
-        showFormError("Lütfen her ilaç satırı için bir etken madde seçip 0'dan büyük bir günlük doz girin.");
+        showFormError("Lütfen her ilaç satırı için listeden bir etken madde seçip 0'dan büyük bir günlük doz girin.");
         return;
       }
 

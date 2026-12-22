@@ -15,7 +15,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 app = FastAPI(
     title="İlaç Etkileşimi Risk Sınıflandırma CDSS API",
     description="İki katmanlı hibrit klinik karar destek sistemi (Farmakoloji Bilgi Motoru + Makine Öğrenmesi + AI Klinik Yorumlayıcı)",
-    version="2.3.0",
+    version="2.3.1",
 )
 
 artifact = joblib.load(BASE_DIR / "models" / "clinical_risk_artifact.pkl")
@@ -567,13 +567,23 @@ def build_plain_ai_narrative(
                 f"Makine öğrenmesi modeli, girilen {len(selected_drugs)} ilacın ve hasta profilinin oluşturduğu toplam klinik yükü değerlendirerek YÜKSEK RİSK sonucunu üretti."
             )
     elif final_risk == "Moderate":
-        parts.append(
-            f"Sistem bu reçete için ORTA RİSK öngördü. İlaçların bir arada kullanımı acil bir yasak oluşturmasa da yan etki veya etkinlik kaybı açısından dikkat gerektiriyor."
-        )
+        if critical_alerts:
+            parts.append(
+                f"Makine öğrenmesi modeli bu reçete için ORTA RİSK öngörse de, aşağıda listelenen kritik klinik uyarılar nedeniyle yüksek dikkat ve hekim/eczacı incelemesi gerektiriyor."
+            )
+        else:
+            parts.append(
+                f"Sistem bu reçete için ORTA RİSK öngördü. İlaçların bir arada kullanımı acil bir yasak oluşturmasa da yan etki veya etkinlik kaybı açısından dikkat gerektiriyor."
+            )
     else:
-        parts.append(
-            f"Bu hasta profili ve seçilen ilaçlar ({', '.join(selected_drugs)}) için önemli bir çakışma saptanmadı; makine öğrenmesi modeli DÜŞÜK RİSK sonucunu verdi."
-        )
+        if critical_alerts:
+            parts.append(
+                f"Makine öğrenmesi skoru DÜŞÜK RİSK görünse de tespit edilen kritik uyarılar nedeniyle reçetenin gözden geçirilmesi gerekiyor."
+            )
+        else:
+            parts.append(
+                f"Bu hasta profili ve seçilen ilaçlar ({', '.join(selected_drugs)}) için önemli bir çakışma saptanmadı; makine öğrenmesi modeli DÜŞÜK RİSK sonucunu verdi."
+            )
 
     if critical_alerts:
         top_titles = "; ".join(a["title"] for a in critical_alerts[:2])
@@ -593,7 +603,7 @@ def build_plain_ai_narrative(
             f"Ek olarak girilen '{custom_items}' bilgisi toplam hastalık/yaşam tarzı yüküne dahil edilerek makine öğrenmesi skoruna yansıtıldı; bu özel durum için hekim kontrolü önerilir."
         )
 
-    if final_risk == "High":
+    if final_risk == "High" or critical_alerts:
         parts.append("Öneri: Bu kombinasyona başlanmadan önce hekim veya eczacı alternatif ilaç ya da doz değişikliği planlamalıdır.")
     elif final_risk == "Moderate":
         parts.append("Öneri: Gerekirse doz azaltımı yapılmalı ve hasta olası yan etkiler yönünden yakından izlenmelidir.")
