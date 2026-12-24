@@ -417,9 +417,41 @@
     .alert-item p { margin: 0; color: #cbd5e1; }
 
     .prob-row { margin-bottom: 10px; }
+    .prob-row:last-child { margin-bottom: 0; }
     .prob-label { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; color: #cbd5e1; }
     .prob-bar-bg { height: 8px; background: #090e1a; border-radius: 999px; overflow: hidden; }
     .prob-bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .ml-override-banner {
+      font-size: 12px;
+      line-height: 1.45;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.12);
+      border-left: 3px solid #f59e0b;
+      padding: 9px 11px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .ml-details {
+      border: 1px solid #1e293b;
+      border-radius: 9px;
+      padding: 9px 12px;
+      background: #090e1a;
+    }
+    .ml-details summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      user-select: none;
+    }
+    .ml-details summary:hover { color: #38bdf8; }
+    .ml-details[open] summary { margin-bottom: 12px; }
+    .ml-muted {
+      opacity: 0.6;
+      filter: saturate(0.45);
+    }
+
     .drug-picker { position: relative; }
     .drug-dropdown {
       display: none;
@@ -639,7 +671,7 @@
           <div class="alerts-list" id="alertsList"></div>
 
           <div class="section-header">
-            <h3 class="section-title">Makine Öğrenmesi Risk Olasılıkları</h3>
+            <h3 class="section-title" id="probSectionTitle">Makine Öğrenmesi Risk Olasılıkları</h3>
           </div>
           <div id="probsContainer"></div>
         </div>
@@ -715,10 +747,8 @@
         normalizeForSearch(d.atc_class)
       ];
 
-      // 1. Doğrudan kısmi eşleşme (İngilizce veya Türkçe katalog metni)
       if (fields.some(f => f.includes(q))) return true;
 
-      // 2. Türkçe alias sözlüğünde tam veya kısmi eşleşme (örn. "fluk" -> "fluconazole")
       for (const [aliasTr, targetEn] of Object.entries(DRUG_TR_ALIASES)) {
         const aliasNorm = normalizeForSearch(aliasTr);
         const targetNorm = normalizeForSearch(targetEn);
@@ -727,7 +757,6 @@
         }
       }
 
-      // 3. Yalnızca k -> c varyantı (f -> ph yapmadan)
       if (q.includes("k")) {
         const qKC = q.replace(/k/g, "c");
         if (fields.some(f => f.includes(qKC))) return true;
@@ -1414,6 +1443,8 @@
           `).join("");
         }
 
+        const probTitleEl = document.getElementById("probSectionTitle");
+        const probsContainer = document.getElementById("probsContainer");
         const colors = { "Düşük (Low)": "#22c55e", "Orta (Moderate)": "#eab308", "Yüksek (High)": "#ef4444" };
         const barsHtml = Object.entries(data.probabilities).map(([k, v]) => `
           <div class="prob-row">
@@ -1421,10 +1452,21 @@
             <div class="prob-bar-bg"><div class="prob-bar-fill" style="width: ${v}%; background: ${colors[k]};"></div></div>
           </div>
         `).join("");
-        const noteHtml = data.safety_upgraded
-          ? `<div class="field-note" style="margin-top:8px; color:#94a3b8;">Güvenlik ve doz kuralları nedeniyle nihai risk seviyesi yükseltildi.</div>`
-          : "";
-        document.getElementById("probsContainer").innerHTML = barsHtml + noteHtml;
+
+        if (data.safety_upgraded) {
+          probTitleEl.textContent = "Ham ML Olasılıkları (Katman 1 Öncelikli)";
+          const overrideNote = data.ml_note || "Katman 1 güvenlik/doz kuralı sonucu güncelledi; nihai karar güvenlik kuralına göre belirlendi.";
+          probsContainer.innerHTML = `
+            <div class="ml-override-banner">${escapeHtml(overrideNote)}</div>
+            <details class="ml-details">
+              <summary>Ham ML olasılıklarını göster (Model tahmini: ${escapeHtml(mlLabel)})</summary>
+              <div class="ml-muted">${barsHtml}</div>
+            </details>
+          `;
+        } else {
+          probTitleEl.textContent = "Makine Öğrenmesi Risk Olasılıkları";
+          probsContainer.innerHTML = barsHtml;
+        }
       } catch (err) {
         showFormError("Sunucuya bağlanılamadı. FastAPI sunucusunun çalıştığından emin olun.");
       } finally {

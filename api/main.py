@@ -569,16 +569,16 @@ def build_plain_ai_narrative(
     elif final_risk == "Moderate":
         if critical_alerts:
             parts.append(
-                f"Makine öğrenmesi modeli bu reçete için ORTA RİSK öngörse de, aşağıda listelenen kritik klinik uyarılar nedeniyle yüksek dikkat ve hekim/eczacı incelemesi gerektiriyor."
+                "Sistem bu reçete için ORTA RİSK belirledi; aşağıda listelenen kritik klinik uyarılar nedeniyle yüksek dikkat ve hekim/eczacı incelemesi gerekiyor."
             )
         else:
             parts.append(
-                f"Sistem bu reçete için ORTA RİSK öngördü. İlaçların bir arada kullanımı acil bir yasak oluşturmasa da yan etki veya etkinlik kaybı açısından dikkat gerektiriyor."
+                "Sistem bu reçete için ORTA RİSK öngördü. İlaçların bir arada kullanımı acil bir yasak oluşturmasa da yan etki veya etkinlik kaybı açısından dikkat gerektiriyor."
             )
     else:
         if critical_alerts:
             parts.append(
-                f"Makine öğrenmesi skoru DÜŞÜK RİSK görünse de tespit edilen kritik uyarılar nedeniyle reçetenin gözden geçirilmesi gerekiyor."
+                "Makine öğrenmesi skoru DÜŞÜK RİSK görünse de tespit edilen kritik uyarılar nedeniyle reçetenin gözden geçirilmesi gerekiyor."
             )
         else:
             parts.append(
@@ -840,8 +840,10 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
         max_dose_ratio = max(max_dose_ratio, ratio)
 
         if ratio > 1.0:
+            if ratio >= 1.5:
+                hard_stop = 1
             alerts.append({
-                "level": "critical" if ratio > 1.25 else "warning",
+                "level": "critical" if ratio >= 1.25 else "warning",
                 "title": f"Günlük Maksimum Doz Aşımı: {d.upper()}",
                 "detail": f"Girilen doz ({dose} mg), bu hasta için önerilen en yüksek günlük dozu ({round(ref_max, 2)} mg) %{round((ratio - 1)*100, 1)} aşıyor.",
             })
@@ -1092,8 +1094,16 @@ def predict_clinical_risk(req: ClinicalAssessmentRequest):
     classes_order = list(pipeline.classes_)
     prob_map = {cls: round(float(p) * 100, 2) for cls, p in zip(classes_order, ml_probs)}
 
+    has_critical_alert = any(a["level"] == "critical" for a in alerts)
     is_critical_combo = (hard_stop == 1) or (triple_whammy == 1 and egfr < 60)
-    final_risk = "High" if is_critical_combo else ml_pred
+
+    if is_critical_combo:
+        final_risk = "High"
+    elif ml_pred == "Low" and (max_dose_ratio > 1.0 or has_critical_alert):
+        final_risk = "Moderate"
+    else:
+        final_risk = ml_pred
+
     safety_upgraded = RISK_RANK[final_risk] > RISK_RANK[ml_pred]
 
     ai_explanation = build_plain_ai_narrative(
